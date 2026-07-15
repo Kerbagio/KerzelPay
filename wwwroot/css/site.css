@@ -117,3 +117,32 @@ body, .navbar, .card, .bg-light, .table {
 [data-bs-theme="dark"] #themeToggle {
     color: #ffc107 !important;
 }
+
+
+
+
+.site-footer {
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.footer-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.footer-link {
+    color: #6c757d;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+    .footer-link:hover {
+        color: #007bff;
+    }
