@@ -113,8 +113,8 @@
         const pickMap = L.map('pickMap').setView([33.8938, 35.5018], 11);
 
         const streets = L.tileLayer(
-            'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-            { attribution: '© OpenStreetMap contributors © CARTO', subdomains: 'abcd', maxZoom: 19 }
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            { attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }
         );
 
         const satellite = L.tileLayer(

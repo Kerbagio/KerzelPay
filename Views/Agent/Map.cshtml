@@ -40,12 +40,11 @@
 
         // ----- TWO TILE LAYERS -----
 
-        // 1) Streets — CartoDB Voyager (clean, modern, free, no key)
+        // 1) Streets — OpenStreetMap (free, no key)
         const streets = L.tileLayer(
-            'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             {
-                attribution: '© OpenStreetMap contributors © CARTO',
-                subdomains: 'abcd',
+                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                 maxZoom: 19
             }
         );
