@@ -91,34 +91,31 @@
             popupAnchor: [0, -36]
         });
 
-        const agents = [
-            @foreach (var a in Model)
-            {
-                    @:{
-                    @:    name: "@Html.Raw(Html.Encode(a.StoreName))",
-                    @:    address: "@Html.Raw(Html.Encode(a.Address))",
-                    @:    hours: "@Html.Raw(Html.Encode(a.WorkingHours ?? "Not specified"))",
-                    @:    lat: @a.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    @:    lng: @a.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                    @:},
-            }
-        ];
+        // Json.Serialize escapes the text, so a store name can't break out of this script
+        const agents = @Json.Serialize(Model.Select(a => new
+        {
+            name = a.StoreName,
+            address = a.Address,
+            hours = a.WorkingHours ?? "Not specified",
+            lat = a.Latitude,
+            lng = a.Longitude
+        }));
 
         const markers = L.layerGroup();
 
                 agents.forEach(a => {
             const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
 
-            const marker = L.marker([a.lat, a.lng], { icon: kerzelIcon })
-                .bindPopup(`
-                    <div style="min-width: 240px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
-                        <strong style="font-size: 1.05em; color: #0d6efd;">${a.name}</strong>
+            const popup = document.createElement('div');
+            popup.style.cssText = 'min-width: 240px; font-family: -apple-system, BlinkMacSystemFont, sans-serif;';
+            popup.innerHTML = `
+                        <strong data-field="name" style="font-size: 1.05em; color: #0d6efd;"></strong>
                         <hr style="margin: 6px 0;"/>
                         <div style="margin-bottom: 4px;">
-                            <span style="opacity: 0.7;">📍</span> ${a.address}
+                            <span style="opacity: 0.7;">📍</span> <span data-field="address"></span>
                         </div>
                         <div style="margin-bottom: 10px;">
-                            <span style="opacity: 0.7;">🕒</span> ${a.hours}
+                            <span style="opacity: 0.7;">🕒</span> <span data-field="hours"></span>
                         </div>
                         <a href="${directionsUrl}"
                            target="_blank"
@@ -128,8 +125,13 @@
                                   font-weight: 500; font-size: 0.9em;">
                             🧭 Get Directions
                         </a>
-                    </div>
-                `);
+                `;
+
+            // Agents type these themselves: textContent shows them as text and never runs them as code
+            for (const field of ['name', 'address', 'hours'])
+                popup.querySelector(`[data-field="${field}"]`).textContent = a[field];
+
+            const marker = L.marker([a.lat, a.lng], { icon: kerzelIcon }).bindPopup(popup);
             markers.addLayer(marker);
         });
         markers.addTo(map);

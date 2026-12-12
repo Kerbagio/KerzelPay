@@ -65,11 +65,19 @@ The assistant has no API key of its own. Each visitor pastes their own Google Ge
 ([create one here](https://aistudio.google.com/apikey)) in the chat window. The key stays in that browser tab,
 is sent with each message, and is never saved or logged by the server.
 
-### Default credentials
+### Demo accounts (your PC only)
+These are created only when the app runs in Development, which is what **F5** does.
+
 | Role  | Email                  | Password   |
 |-------|------------------------|------------|
 | Admin | admin@kerzelpay.com    | Admin@123  |
 | User  | user@kerzelpay.com     | User@123   |
+
+### Going live
+The demo passwords above are public, so they never work outside Development. Choose your own admin password
+and give it to the server as an environment variable named `Seed__AdminPassword`. Never put it in a file in this repo.
+
+The admin account is created with that password the first time the app starts. Until it's set, nobody can log in as admin.
 
 ## 📅 Project Timeline
 Kickoff: 17/03/2026 — Presentation: last 2 sessions.
