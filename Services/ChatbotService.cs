@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace KerzelPay.Services
 {
@@ -47,19 +48,25 @@ GUIDELINES:
             _logger = logger;
         }
 
-        public async Task<string> AskAsync(
-    string userMessage,
-    List<ChatMessage>? history = null,
-    string? userContext = null)
+        /// <summary>
+        /// True if the text could be a Gemini key. It only checks the shape; Google decides if the key works.
+        /// </summary>
+        public static bool LooksLikeApiKey(string? key) =>
+            key != null && Regex.IsMatch(key, @"\A[A-Za-z0-9_.\-]{20,200}\z");
+
+        /// <summary>
+        /// Asks Gemini with the visitor's own API key.
+        /// The key is used for this one request only: never store it, log it, or fall back to a key of ours.
+        /// </summary>
+        public async Task<ChatResult> AskAsync(
+            string apiKey,
+            string userMessage,
+            List<ChatMessage>? history = null,
+            string? userContext = null)
         {
             try
             {
-                var apiKey = _config["Gemini:ApiKey"];
-                var model = _config["Gemini:Model"] ?? "gemini-2.5-flash";
-
-                if (string.IsNullOrEmpty(apiKey))
-                    return "Chatbot is temporarily unavailable. Please contact support@kerzelpay.com.";
-
+                var model = _config["Chatbot:Model"] ?? "gemini-3.5-flash-lite";
                 var client = _httpClientFactory.CreateClient("Gemini");
 
                 // Build the conversation history
@@ -89,56 +96,87 @@ GUIDELINES:
                     system_instruction = new
                     {
                         parts = new[]
-    {
-        new { text = SYSTEM_PROMPT },
-        new { text = userContext ?? "(User is not logged in. Answer general questions only.)" }
-    }
+                        {
+                            new { text = SYSTEM_PROMPT },
+                            new { text = userContext ?? "(User is not logged in. Answer general questions only.)" }
+                        }
                     },
-                    contents = contents,
-                    generationConfig = new
-                    {
-                        temperature = 0.7,
-                        maxOutputTokens = 500
-                    }
+                    contents,
+                    generationConfig = new { maxOutputTokens = 500 }
                 };
 
-                var json = JsonSerializer.Serialize(payload);
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                // The key goes in a header, not in the URL, because URLs end up in logs
+                using var request = new HttpRequestMessage(
+                    HttpMethod.Post, $"v1beta/models/{model}:generateContent");
+                request.Headers.Add("x-goog-api-key", apiKey);
+                request.Content = new StringContent(
+                    JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 
-                var url = $"v1beta/models/{model}:generateContent?key={apiKey}";
-                var response = await client.PostAsync(url, content);
+                using var response = await client.SendAsync(request);
+                var body = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    var errorBody = await response.Content.ReadAsStringAsync();
-                    _logger.LogWarning("Gemini API returned {Status}: {Body}",
-                        response.StatusCode, errorBody);
-                    return "I'm having trouble connecting right now. Please try again in a moment.";
+                    // Only the status is logged: Google's error text can repeat details about the key
+                    _logger.LogWarning("Gemini API returned {Status}", (int)response.StatusCode);
+                    return ErrorFor((int)response.StatusCode, body);
                 }
 
-                var body = await response.Content.ReadAsStringAsync();
-                using var doc = JsonDocument.Parse(body);
-
-                var text = doc.RootElement
-                    .GetProperty("candidates")[0]
-                    .GetProperty("content")
-                    .GetProperty("parts")[0]
-                    .GetProperty("text")
-                    .GetString();
-
-                return text ?? "I'm not sure how to answer that. Could you rephrase?";
+                var text = ReadText(body);
+                return string.IsNullOrWhiteSpace(text)
+                    ? ChatResult.Fail(ChatError.Unavailable, "I'm not sure how to answer that. Could you rephrase?")
+                    : ChatResult.Ok(text);
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
             {
                 _logger.LogWarning("Network error calling Gemini: {Message}", ex.Message);
-                return "I can't reach my AI service right now. Please try again in a moment.";
+                return ChatResult.Fail(ChatError.Unavailable,
+                    "I can't reach Google's AI service right now. Please try again in a moment.");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected error in chatbot");
-                return "Something went wrong. Please contact support@kerzelpay.com if this continues.";
+                return ChatResult.Fail(ChatError.Unavailable,
+                    "Something went wrong. Please contact support@kerzelpay.com if this continues.");
             }
         }
+
+        private static ChatResult ErrorFor(int status, string body)
+        {
+            if (status is 401 or 403 || (status == 400 && body.Contains("API_KEY_INVALID")))
+                return ChatResult.Fail(ChatError.KeyRejected,
+                    "Google didn't accept this key. Check that you copied all of it, or create a new one.");
+
+            if (status == 429)
+                return ChatResult.Fail(ChatError.LimitReached,
+                    "Your Gemini key has reached its limit for now. Wait a little, or check your usage in Google AI Studio.");
+
+            return ChatResult.Fail(ChatError.Unavailable,
+                "I'm having trouble connecting right now. Please try again in a moment.");
+        }
+
+        // Gemini leaves parts out when it blocks or cuts an answer, so nothing here is assumed to exist
+        private static string? ReadText(string body)
+        {
+            using var doc = JsonDocument.Parse(body);
+
+            if (!doc.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
+                return null;
+            if (!candidates[0].TryGetProperty("content", out var content) || !content.TryGetProperty("parts", out var parts))
+                return null;
+
+            return string.Concat(parts.EnumerateArray()
+                .Where(part => !(part.TryGetProperty("thought", out var thought) && thought.ValueKind == JsonValueKind.True))
+                .Select(part => part.TryGetProperty("text", out var t) ? t.GetString() : null));
+        }
+    }
+
+    public enum ChatError { None, KeyMissing, KeyRejected, LimitReached, Unavailable }
+
+    public record ChatResult(string Text, ChatError Error)
+    {
+        public static ChatResult Ok(string text) => new(text, ChatError.None);
+        public static ChatResult Fail(ChatError error, string text) => new(text, error);
     }
 
     public class ChatMessage

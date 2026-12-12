@@ -60,6 +60,11 @@ A full-stack money transfer web application built with ASP.NET Core MVC for the 
 ```
 4. Press **F5** to run.
 
+### Chatbot
+The assistant has no API key of its own. Each visitor pastes their own Google Gemini key
+([create one here](https://aistudio.google.com/apikey)) in the chat window. The key stays in that browser tab,
+is sent with each message, and is never saved or logged by the server.
+
 ### Default credentials
 | Role  | Email                  | Password   |
 |-------|------------------------|------------|
