@@ -52,7 +52,7 @@
                     @foreach (var t in Model)
                     {
                         <tr>
-                            <td><small>@t.CreatedAt.ToString("dd MMM HH:mm")</small></td>
+                            <td><small>@t.CreatedAt.ToBeirut().ToString("dd MMM HH:mm")</small></td>
                             <td><code class="small">@t.TrackingNumber</code></td>
                             <td><small>@t.Type</small></td>
                             <td>

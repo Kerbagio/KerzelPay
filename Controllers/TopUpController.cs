@@ -18,17 +18,20 @@ namespace KerzelPay.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly StripeService _stripeService;
         private readonly IEmailService _emailService;
+        private readonly ILogger<TopUpController> _logger;
 
         public TopUpController(
         ApplicationDbContext db,
         UserManager<ApplicationUser> userManager,
         StripeService stripeService,
-        IEmailService emailService)
+        IEmailService emailService,
+        ILogger<TopUpController> logger)
         {
             _db = db;
             _userManager = userManager;
             _stripeService = stripeService;
             _emailService = emailService;
+            _logger = logger;
         }
 
         // GET: /TopUp/Index/5  (the 5 = account id)
@@ -85,15 +88,24 @@ namespace KerzelPay.Controllers
             var successUrl = Url.Action("Success", "TopUp", null, Request.Scheme)!;
             var cancelUrl = Url.Action("Cancel", "TopUp", new { id = account.Id }, Request.Scheme)!;
 
-            var session = await _stripeService.CreateCheckoutSessionAsync(
-                vm.Amount,
-                account.Currency.Code,
-                account.Id,
-                successUrl,
-                cancelUrl);
+            try
+            {
+                var session = await _stripeService.CreateCheckoutSessionAsync(
+                    vm.Amount,
+                    account.Currency.Code,
+                    account.Id,
+                    successUrl,
+                    cancelUrl);
 
-            // Redirect to Stripe's hosted checkout page
-            return Redirect(session.Url);
+                // Redirect to Stripe's hosted checkout page
+                return Redirect(session.Url);
+            }
+            catch (Stripe.StripeException ex)
+            {
+                _logger.LogError(ex, "Stripe did not create the checkout session");
+                TempData["Error"] = "Card top-ups aren't available right now. Please try again later, or add cash at an agent.";
+                return RedirectToAction("Index", "Account");
+            }
         }
 
         // GET: /TopUp/Success?session_id=cs_test_...

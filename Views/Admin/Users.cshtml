@@ -53,7 +53,7 @@
                             }
                         </td>
                         <td>
-                            <small class="text-muted">@u.CreatedAt.ToString("dd MMM yyyy")</small>
+                            <small class="text-muted">@u.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small>
                         </td>
                         <td class="text-end">
                             @if (u.Email?.ToLower() != ViewBag.SuperAdminEmail?.ToString().ToLower())

@@ -10,14 +10,6 @@
         <a asp-action="Create" class="btn btn-primary">+ Add Beneficiary</a>
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     <form asp-action="Index" method="get" class="mb-3">
         <div class="input-group">
             <input type="text" name="q" value="@query" class="form-control"
@@ -84,7 +76,7 @@
                                         @b.MobileNumber
                                     }
                                 </td>
-                                <td><small class="text-muted">@b.CreatedAt.ToString("dd MMM yyyy")</small></td>
+                                <td><small class="text-muted">@b.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small></td>
                                 <td class="text-end">
                                     <a asp-action="Edit" asp-route-id="@b.Id"
                                        class="btn btn-sm btn-outline-secondary">Edit</a>

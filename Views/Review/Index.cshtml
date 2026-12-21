@@ -26,14 +26,6 @@
         }
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     <div class="row">
         @foreach (var review in Model)
         {
@@ -54,7 +46,7 @@
                                     }
                                 }
                             </div>
-                            <small class="text-muted">@review.CreatedAt.ToString("dd MMM yyyy")</small>
+                            <small class="text-muted">@review.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small>
                         </div>
                         @if (!string.IsNullOrEmpty(review.Comment))
                         {

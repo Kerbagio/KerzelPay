@@ -9,15 +9,6 @@
         <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">← Dashboard</a>
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success">@TempData["Success"]</div>
-    }
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-warning">@TempData["Error"]</div>
-    }
-
     <div class="alert alert-info">
         💡 Rates are stored as <strong>"how many of this currency = 1 USD"</strong>.
         LBP is manually managed by admin — the API refresh skips it.

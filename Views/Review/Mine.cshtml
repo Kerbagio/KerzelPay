@@ -9,14 +9,6 @@
         <a asp-action="Create" class="btn btn-primary">+ New Review</a>
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     @if (!Model.Any())
     {
         <div class="alert alert-info text-center py-5">
@@ -36,7 +28,7 @@
                             {
                                 <span style="color: @(i <= review.Rating ? "#ffc107" : "#ddd"); font-size: 1.2em;">★</span>
                             }
-                            <span class="text-muted ms-2">— @review.CreatedAt.ToString("dd MMM yyyy")</span>
+                            <span class="text-muted ms-2">— @review.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</span>
                         </div>
                         <form asp-action="Delete" asp-route-id="@review.Id" method="post"
                               onsubmit="return confirm('Delete this review?')">

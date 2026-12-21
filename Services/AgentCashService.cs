@@ -51,7 +51,7 @@ namespace KerzelPay.Services
                 account.Balance += amount;
 
                 // Add to agent's commission earnings
-                agent.TotalCommission += commission;
+                agent.TotalCommission += await ToUsdAsync(commission, account.Currency.Code);
 
                 // Record the transaction
                 var transfer = new Transfer
@@ -136,7 +136,7 @@ namespace KerzelPay.Services
                                 $" | Cashed out at {agent.StoreName}, ID verified: {recipientIdProof}";
 
                 // Credit the agent's commission
-                agent.TotalCommission += commission;
+                agent.TotalCommission += await ToUsdAsync(commission, transfer.SourceCurrencyCode);
 
                 // Notify the sender (the cash-out happened)
                 if (transfer.SourceAccount != null)
@@ -162,6 +162,17 @@ namespace KerzelPay.Services
                 return AgentCashResult.Fail($"Cash-out failed: {ex.Message}");
             }
         }
+
+        // Agents' earnings are kept in dollars, whatever currency the customer used
+        private async Task<decimal> ToUsdAsync(decimal amount, string currencyCode)
+        {
+            var rate = await _db.Currencies
+                .Where(c => c.Code == currencyCode)
+                .Select(c => c.ExchangeRateToUsd)
+                .FirstAsync();
+            return Math.Round(amount / rate, 2);
+        }
+
         private async Task<decimal> GetAgentCommissionRateAsync()
         {
             var setting = await _db.AppSettings

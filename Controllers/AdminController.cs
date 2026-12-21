@@ -1,5 +1,6 @@
 ﻿using KerzelPay.Constants;
 using KerzelPay.Data;
+using KerzelPay.Helpers;
 using KerzelPay.Models;
 using KerzelPay.Services;
 using KerzelPay.ViewModels;
@@ -38,16 +39,27 @@ namespace KerzelPay.Controllers
             var totalAgents = await _db.Agents.CountAsync(a => a.Status == AgentStatus.Approved);
             var pendingAgents = await _db.Agents.CountAsync(a => a.Status == AgentStatus.Pending);
             var totalTransfers = await _db.Transfers.CountAsync();
-            var totalCommission = await _db.Transfers.SumAsync(t => (decimal?)t.Commission) ?? 0m;
 
-            // Last 30 days of transfers (for chart)
-            var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30).Date;
-            var dailyTransfers = await _db.Transfers
-                .Where(t => t.CreatedAt >= thirtyDaysAgo)
-                .GroupBy(t => t.CreatedAt.Date)
-                .Select(g => new { Date = g.Key, Count = g.Count() })
-                .OrderBy(g => g.Date)
+            // Fees are charged in the sender's currency, so convert each total to dollars before adding them up
+            var feesByCurrency = await _db.Transfers
+                .GroupBy(t => t.SourceCurrencyCode)
+                .Select(g => new { Currency = g.Key, Total = g.Sum(t => t.Commission) })
                 .ToListAsync();
+            var rates = await _db.Currencies.ToDictionaryAsync(c => c.Code, c => c.ExchangeRateToUsd);
+            var totalCommission = feesByCurrency.Sum(f => f.Total / rates.GetValueOrDefault(f.Currency, 1m));
+
+            // Transfers per day for the last 30 days, including the days without any (for chart)
+            var today = BeirutTime.Now.Date;
+            var createdAt = await _db.Transfers
+                .Where(t => t.CreatedAt >= DateTime.UtcNow.AddDays(-31))
+                .Select(t => t.CreatedAt)
+                .ToListAsync();
+            var countByDay = createdAt
+                .GroupBy(d => d.ToBeirut().Date)
+                .ToDictionary(g => g.Key, g => g.Count());
+            var dailyTransfers = Enumerable.Range(0, 30)
+                .Select(i => today.AddDays(i - 29))
+                .Select(day => new { date = day.ToString("yyyy-MM-dd"), count = countByDay.GetValueOrDefault(day) });
 
             // Currency breakdown for pie chart
             var currencyBreakdown = await _db.Transfers
@@ -60,8 +72,7 @@ namespace KerzelPay.Controllers
             ViewBag.PendingAgents = pendingAgents;
             ViewBag.TotalTransfers = totalTransfers;
             ViewBag.TotalCommission = totalCommission;
-            ViewBag.DailyTransfersJson = System.Text.Json.JsonSerializer.Serialize(
-                dailyTransfers.Select(d => new { date = d.Date.ToString("yyyy-MM-dd"), count = d.Count }));
+            ViewBag.DailyTransfersJson = System.Text.Json.JsonSerializer.Serialize(dailyTransfers);
             ViewBag.CurrencyBreakdownJson = System.Text.Json.JsonSerializer.Serialize(currencyBreakdown);
 
             return View();

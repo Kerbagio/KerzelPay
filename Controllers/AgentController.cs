@@ -191,7 +191,7 @@ namespace KerzelPay.Controllers
             }
 
             TempData["Success"] = $"Cash-in completed! Tracking: {result.Transfer!.TrackingNumber}. " +
-                                  $"Your commission: ${result.Commission:N2}";
+                                  $"Your commission: {result.Transfer.SourceCurrencyCode} {result.Commission:N2}";
             return RedirectToAction(nameof(Dashboard));
         }
 
@@ -274,7 +274,7 @@ namespace KerzelPay.Controllers
             }
 
             TempData["Success"] = $"Cash-out completed! Tracking: {result.Transfer!.TrackingNumber}. " +
-                                  $"Your commission: ${result.Commission:N2}. Please hand over the cash.";
+                                  $"Your commission: {result.Transfer.SourceCurrencyCode} {result.Commission:N2}. Please hand over the cash.";
             return RedirectToAction(nameof(Dashboard));
         }
 

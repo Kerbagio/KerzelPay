@@ -31,13 +31,19 @@
                             Try the calculator
                         </a>
                     }
-                    else
+                    else if (User.IsInRole(Roles.User))
                     {
                         <a asp-controller="Transfer" asp-action="Create" class="btn btn-primary btn-lg">
                             Send money →
                         </a>
                         <a asp-controller="Account" asp-action="Index" class="btn btn-outline-primary btn-lg">
                             My accounts
+                        </a>
+                    }
+                    else if (User.IsInRole(Roles.Admin))
+                    {
+                        <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-primary btn-lg">
+                            Open the admin dashboard
                         </a>
                     }
                 </div>

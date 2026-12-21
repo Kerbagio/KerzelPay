@@ -711,6 +711,44 @@ html {
     margin: 0;
 }
 
+/* === STAT CARDS (admin dashboard) === */
+.kp-stat {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1rem;
+    align-items: center;
+    height: 100%;
+    padding: 1.25rem 1.5rem;
+    background: var(--kp-surface);
+    border: 1px solid var(--kp-border);
+    border-radius: var(--kp-radius-md);
+    box-shadow: var(--kp-shadow-sm);
+}
+
+.kp-stat-icon {
+    grid-row: 1 / span 2;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.kp-stat-label {
+    color: var(--kp-text-muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.kp-stat-value {
+    color: var(--kp-text);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
 /* === CURRENCY PILLS === */
 .kp-currency-grid {
     display: grid;

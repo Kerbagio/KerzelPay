@@ -10,14 +10,6 @@
         <a asp-action="Create" class="btn btn-primary">+ New Transfer</a>
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     @if (!Model.Any())
     {
         <div class="alert alert-info text-center py-5">
@@ -50,8 +42,8 @@
 
                             <tr>
                                 <td>
-                                    <small>@t.CreatedAt.ToString("dd MMM yyyy")</small><br />
-                                    <small class="text-muted">@t.CreatedAt.ToString("HH:mm")</small>
+                                    <small>@t.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small><br />
+                                    <small class="text-muted">@t.CreatedAt.ToBeirut().ToString("HH:mm")</small>
                                 </td>
                                 <td>
                                     @switch (t.Type)
