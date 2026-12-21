@@ -1,8 +1,10 @@
 ﻿@model KerzelPay.ViewModels.TransferViewModel
 @{
     ViewData["Title"] = "Send Money";
-    var accounts = ViewBag.Accounts as IEnumerable<KerzelPay.Models.Account> ?? Enumerable.Empty<KerzelPay.Models.Account>();
-    var beneficiaries = ViewBag.Beneficiaries as IEnumerable<KerzelPay.Models.Beneficiary> ?? Enumerable.Empty<KerzelPay.Models.Beneficiary>();
+    // The controller sends ready-made lists, labelled with the balance or the contact details.
+    var accounts = ViewBag.Accounts as SelectList ?? new SelectList(Array.Empty<object>());
+    var beneficiaries = ViewBag.Beneficiaries as SelectList ?? new SelectList(Array.Empty<object>());
+    var hasFormError = ViewData.ModelState[string.Empty]?.Errors.Count > 0;
 }
 
 <div class="container py-4">
@@ -15,7 +17,7 @@
             </div>
 
             <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"
-                 style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+                 style="display: @(hasFormError ? "block" : "none")"></div>
 
             <form asp-action="Create" method="post" id="transferForm">
                 @Html.AntiForgeryToken()
@@ -26,10 +28,19 @@
                         <h5>From your account</h5>
                     </div>
                     <div class="kp-step-body">
-                        <select asp-for="SourceAccountId" class="form-select form-select-lg"
-                                asp-items="@(new SelectList(accounts, "Id", "SerialNumber"))">
-                            <option value="">— Pick an account —</option>
-                        </select>
+                        @if (accounts.Any())
+                        {
+                            <select asp-for="SourceAccountId" class="form-select form-select-lg" asp-items="accounts">
+                                <option value="">— Pick an account —</option>
+                            </select>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0">
+                                You need an account before you can send money.
+                                <a asp-controller="Account" asp-action="Create">Open one →</a>
+                            </p>
+                        }
                         <span asp-validation-for="SourceAccountId" class="text-danger small"></span>
                     </div>
                 </div>
@@ -68,11 +79,11 @@
                             }
                             else
                             {
-                                <select asp-for="BeneficiaryId" class="form-select"
-                                        asp-items="@(new SelectList(beneficiaries, "Id", "Nickname"))">
+                                <select asp-for="BeneficiaryId" class="form-select" asp-items="beneficiaries">
                                     <option value="">— Choose beneficiary —</option>
                                 </select>
                             }
+                            <span asp-validation-for="BeneficiaryId" class="text-danger small"></span>
                         </div>
 
                         @* Direct account *@

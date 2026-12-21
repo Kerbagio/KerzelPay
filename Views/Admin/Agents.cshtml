@@ -10,14 +10,6 @@
         <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">← Dashboard</a>
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     <div class="btn-group mb-3">
         <a asp-action="Agents" class="btn btn-outline-secondary @(statusFilter == null ? "active" : "")">All</a>
         <a asp-action="Agents" asp-route-status="Pending" class="btn btn-outline-warning @(statusFilter == "Pending" ? "active" : "")">Pending</a>
@@ -43,7 +35,7 @@
                     @foreach (var a in Model)
                     {
                         <tr>
-                            <td><strong>@a.StoreName</strong><br /><small class="text-muted">@a.CreatedAt.ToString("dd MMM yyyy")</small></td>
+                            <td><strong>@a.StoreName</strong><br /><small class="text-muted">@a.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small></td>
                             <td>@(a.User?.FirstName) @(a.User?.LastName)<br /><small class="text-muted">@a.User?.Email</small></td>
                             <td><small>@a.Address</small></td>
                             <td><small>@(a.WorkingHours ?? "—")</small></td>

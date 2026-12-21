@@ -31,7 +31,7 @@
                 <li>
                     <div class="dropdown-item @(!n.IsRead ? "fw-bold" : "")" style="white-space: normal;">
                         <small class="text-muted d-block">
-                            @n.CreatedAt.ToString("dd MMM HH:mm")
+                            @n.CreatedAt.ToBeirut().ToString("dd MMM HH:mm")
                             @if (!n.IsRead)
                             {
                                 <span class="badge bg-primary ms-1">new</span>

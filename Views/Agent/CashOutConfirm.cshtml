@@ -36,7 +36,7 @@
                             </dd>
 
                             <dt class="col-sm-5">Date initiated</dt>
-                            <dd class="col-sm-7">@transfer.CreatedAt.ToString("dd MMM yyyy HH:mm")</dd>
+                            <dd class="col-sm-7">@transfer.CreatedAt.ToBeirut().ToString("dd MMM yyyy HH:mm")</dd>
 
                             @if (!string.IsNullOrEmpty(transfer.Note))
                             {

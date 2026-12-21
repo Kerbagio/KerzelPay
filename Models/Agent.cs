@@ -33,7 +33,7 @@ namespace KerzelPay.Models
         public AgentStatus Status { get; set; } = AgentStatus.Pending;
 
         [Column(TypeName = "decimal(18,2)")]
-        public decimal TotalCommission { get; set; } = 0m;
+        public decimal TotalCommission { get; set; } = 0m; // in US dollars
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

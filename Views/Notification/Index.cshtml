@@ -15,14 +15,6 @@
         }
     </div>
 
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show">
-            @TempData["Success"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
     @if (!Model.Any())
     {
         <div class="alert alert-info text-center py-5">
@@ -46,7 +38,7 @@
                                 }
                             </div>
                             <p class="mb-1">@n.Message</p>
-                            <small class="text-muted">@n.CreatedAt.ToString("dd MMM yyyy 'at' HH:mm")</small>
+                            <small class="text-muted">@n.CreatedAt.ToBeirut().ToString("dd MMM yyyy 'at' HH:mm")</small>
                         </div>
                         @if (!n.IsRead)
                         {

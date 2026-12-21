@@ -28,7 +28,7 @@
                         }
 
                         <dt class="col-sm-4">Added on</dt>
-                        <dd class="col-sm-8">@Model.CreatedAt.ToString("dd MMM yyyy")</dd>
+                        <dd class="col-sm-8">@Model.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</dd>
                     </dl>
 
                     <form asp-action="Delete" method="post">
