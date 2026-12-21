@@ -173,7 +173,7 @@ namespace KerzelPay.Services
             return Math.Round(amount / rate, 2);
         }
 
-        private async Task<decimal> GetAgentCommissionRateAsync()
+        public async Task<decimal> GetAgentCommissionRateAsync()
         {
             var setting = await _db.AppSettings
                 .FirstOrDefaultAsync(s => s.Key == "AgentCommissionPercent");
