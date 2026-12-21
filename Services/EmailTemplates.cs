@@ -1,4 +1,5 @@
-﻿using KerzelPay.Models;
+﻿using KerzelPay.Helpers;
+using KerzelPay.Models;
 
 namespace KerzelPay.Services
 {
@@ -44,7 +45,7 @@ namespace KerzelPay.Services
                     <tr><td style='padding:8px 0; color:#6c757d;'>Tracking number</td>
                         <td style='padding:8px 0; text-align:right;'><code>{transfer.TrackingNumber}</code></td></tr>
                     <tr><td style='padding:8px 0; color:#6c757d;'>Date</td>
-                        <td style='padding:8px 0; text-align:right;'>{transfer.CompletedAt:dd MMM yyyy HH:mm}</td></tr>
+                        <td style='padding:8px 0; text-align:right;'>{transfer.CompletedAt?.ToBeirut():dd MMM yyyy HH:mm}</td></tr>
                 </table>
 
                 <p style='color:#6c757d; font-size:14px;'>You can track this transfer anytime using the tracking number above.</p>";
@@ -69,7 +70,7 @@ namespace KerzelPay.Services
                     <tr><td style='padding:8px 0; color:#6c757d;'>Tracking number</td>
                         <td style='padding:8px 0; text-align:right;'><code>{transfer.TrackingNumber}</code></td></tr>
                     <tr><td style='padding:8px 0; color:#6c757d;'>Date</td>
-                        <td style='padding:8px 0; text-align:right;'>{transfer.CompletedAt:dd MMM yyyy HH:mm}</td></tr>
+                        <td style='padding:8px 0; text-align:right;'>{transfer.CompletedAt?.ToBeirut():dd MMM yyyy HH:mm}</td></tr>
                 </table>";
 
             return Wrapper("Money Received — Kerzel Pay", body);
@@ -87,7 +88,7 @@ namespace KerzelPay.Services
                 </div>
 
                 <p><strong>Tracking number:</strong> <code>{transfer.TrackingNumber}</code></p>
-                <p><strong>Date:</strong> {transfer.CompletedAt:dd MMM yyyy HH:mm}</p>";
+                <p><strong>Date:</strong> {transfer.CompletedAt?.ToBeirut():dd MMM yyyy HH:mm}</p>";
 
             return Wrapper("Top-Up Successful — Kerzel Pay", body);
         }

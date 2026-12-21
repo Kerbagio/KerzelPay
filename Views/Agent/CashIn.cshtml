@@ -1,6 +1,8 @@
 ﻿@model KerzelPay.ViewModels.CashInViewModel
+@inject KerzelPay.Services.AgentCashService CashService
 @{
     ViewData["Title"] = "Cash-In Operation";
+    var commissionPercent = await CashService.GetAgentCommissionRateAsync() * 100;
 }
 
 <div class="container mt-4">
@@ -33,7 +35,7 @@
                                    class="form-control form-control-lg" placeholder="50.00" />
                             <span asp-validation-for="Amount" class="text-danger"></span>
                             <small class="form-text text-muted">
-                                💡 You earn 0.5% commission on this transaction.
+                                💡 You earn @commissionPercent.ToString("0.##")% commission on this transaction.
                             </small>
                         </div>
 
