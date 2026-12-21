@@ -1,13 +1,13 @@
 ﻿@model IEnumerable<KerzelPay.Models.Agent>
 @{
-    ViewData["Title"] = "Manage Agents";
+    ViewData["Title"] = "Agents";
     var statusFilter = ViewBag.Status as string;
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between mb-3">
-        <h2>🏪 Manage Agents</h2>
-        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">← Dashboard</a>
+        <h2>Agents</h2>
+        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">Back to dashboard</a>
     </div>
 
     <div class="btn-group mb-3">
@@ -46,11 +46,11 @@
                                         <span class="badge bg-warning">Pending</span>
                                         @if (a.IsResubmission)
                                         {
-                                            <span class="badge bg-info ms-1">EDIT</span>
+                                            <span class="badge bg-info ms-1">Edited</span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-success ms-1">NEW</span>
+                                            <span class="badge bg-success ms-1">New</span>
                                         }
                                         break;
                                     case KerzelPay.Models.AgentStatus.Approved:
@@ -73,11 +73,11 @@
                                     case KerzelPay.Models.AgentStatus.Pending:
                                         <form asp-action="ApproveAgent" asp-route-id="@a.Id" method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
-                                            <button class="btn btn-sm btn-success">✓ Approve</button>
+                                            <button class="btn btn-sm btn-success">Approve</button>
                                         </form>
                                         <form asp-action="RejectAgent" asp-route-id="@a.Id" method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
-                                            <button class="btn btn-sm btn-outline-danger">✗ Reject</button>
+                                            <button class="btn btn-sm btn-outline-danger">Reject</button>
                                         </form>
                                         break;
 
@@ -85,7 +85,7 @@
                                         <form asp-action="SuspendAgent" asp-route-id="@a.Id" method="post" class="d-inline"
                                               onsubmit="return confirm('Suspend this agent?')">
                                             @Html.AntiForgeryToken()
-                                            <button class="btn btn-sm btn-outline-warning">⏸ Suspend</button>
+                                            <button class="btn btn-sm btn-outline-warning">Suspend</button>
                                         </form>
                                         break;
 
@@ -93,7 +93,7 @@
                                         <form asp-action="UnsuspendAgent" asp-route-id="@a.Id" method="post" class="d-inline"
                                               onsubmit="return confirm('Reactivate this agent?')">
                                             @Html.AntiForgeryToken()
-                                            <button class="btn btn-sm btn-success">▶ Reactivate</button>
+                                            <button class="btn btn-sm btn-success">Reactivate</button>
                                         </form>
                                         break;
 
@@ -101,7 +101,7 @@
                                         <form asp-action="ApproveAgent" asp-route-id="@a.Id" method="post" class="d-inline"
                                               onsubmit="return confirm('Approve this previously rejected agent?')">
                                             @Html.AntiForgeryToken()
-                                            <button class="btn btn-sm btn-outline-success">↺ Reconsider</button>
+                                            <button class="btn btn-sm btn-outline-success">Reconsider</button>
                                         </form>
                                         break;
                                 }

@@ -1,6 +1,6 @@
 ﻿@model KerzelPay.ViewModels.CreateAccountViewModel
 @{
-    ViewData["Title"] = "Create Account";
+    ViewData["Title"] = "Open an account";
 }
 
 <div class="container mt-4">
@@ -8,7 +8,7 @@
         <div class="col-md-6">
             <div class="card shadow-sm">
                 <div class="card-body">
-                    <h3 class="mb-4">Create a new account</h3>
+                    <h3 class="mb-4">Open an account</h3>
 
                     <form asp-action="Create" method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
@@ -18,7 +18,7 @@
                             <select asp-for="CurrencyId"
                                     asp-items="ViewBag.Currencies"
                                     class="form-select">
-                                <option value="">-- Select a currency --</option>
+                                <option value="">Choose a currency</option>
                             </select>
                             <span asp-validation-for="CurrencyId" class="text-danger"></span>
                             <small class="form-text text-muted">
@@ -28,7 +28,7 @@
 
                         <div class="d-flex justify-content-between">
                             <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-primary">Create Account</button>
+                            <button type="submit" class="btn btn-primary">Open account</button>
                         </div>
                     </form>
                 </div>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - KerzelPay</title>
+    <title>@ViewData["Title"] · Kerzel Pay</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -21,85 +21,83 @@
     </script>
 </head>
 <body>
+    @using Microsoft.AspNetCore.Identity
+    @using KerzelPay.Models
+    @using KerzelPay.Constants
+    @inject SignInManager<ApplicationUser> SignInManager
+    @{
+        var signedIn = SignInManager.IsSignedIn(User);
+    }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        @* Signed in, the menu has more links, so it folds on wider screens too *@
+        <nav class="navbar @(signedIn ? "navbar-expand-xl" : "navbar-expand-lg") navbar-light bg-white mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <img src="~/img/logo.svg" alt="Kerzel Pay" />
                     <span>Kerzel Pay</span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu" aria-controls="mainMenu"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    @using Microsoft.AspNetCore.Identity
-                    @using KerzelPay.Models
-                    @using KerzelPay.Constants
-                    @inject SignInManager<ApplicationUser> SignInManager
-                    @inject UserManager<ApplicationUser> UserManager
-
+                <div id="mainMenu" class="navbar-collapse collapse">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Agent" asp-action="Map">📍 Find Agent</a>
+                            <a class="nav-link" asp-controller="Agent" asp-action="Map">Find an agent</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Transfer" asp-action="Track">🔍 Track</a>
+                            <a class="nav-link" asp-controller="Transfer" asp-action="Track">Track</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Calculator">💱 Calculator</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Calculator">Calculator</a>
                         </li>
 
-                        @if (SignInManager.IsSignedIn(User))
+                        @if (signedIn)
                         {
                             @if (User.IsInRole(Roles.User))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Account" asp-action="Index">My Accounts</a>
+                                    <a class="nav-link" asp-controller="Account" asp-action="Index">Accounts</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Transfer" asp-action="Index">Transfers</a>
+                                    <a class="nav-link" asp-controller="Transfer" asp-action="Index">Transfers</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Beneficiary" asp-action="Index">Beneficiaries</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Review" asp-action="Mine">My Reviews</a>
+                                    <a class="nav-link" asp-controller="Beneficiary" asp-action="Index">Beneficiaries</a>
                                 </li>
                             }
                             @if (User.IsInRole(Roles.Agent))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Agent" asp-action="Dashboard">🏪 Agent Dashboard</a>
+                                    <a class="nav-link" asp-controller="Agent" asp-action="Dashboard">Agent dashboard</a>
                                 </li>
                             }
                             @if (User.IsInRole(Roles.Admin))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Admin" asp-action="Dashboard">⚙️ Admin Panel</a>
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">Admin</a>
                                 </li>
                             }
                         }
                     </ul>
                     <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Review" asp-action="Index">Reviews</a>
+                        </li>
+                        @if (signedIn)
                         {
                             @await Component.InvokeAsync("NotificationBell")
                         }
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Review" asp-action="Index">⭐ Reviews</a>
+                            <button id="themeToggle" type="button" class="nav-link kp-icon-link">
+                                <span class="kp-theme-moon"><partial name="_Icon" model="@("moon")" /></span>
+                                <span class="kp-theme-sun"><partial name="_Icon" model="@("sun")" /></span>
+                            </button>
                         </li>
                     </ul>
-
-                    <button id="themeToggle" type="button"
-                            class="btn btn-link nav-link text-dark"
-                            title="Toggle dark mode"
-                            style="font-size: 1.2rem; padding: 0.5rem 0.75rem;">
-                        <span id="themeIcon">🌙</span>
-                    </button>
 
                     <partial name="_LoginPartial" />
                 </div>
@@ -115,7 +113,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - KerzelPay - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 Kerzel Pay &middot; <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -126,15 +124,14 @@
     <script>
         (function () {
             const toggle = document.getElementById('themeToggle');
-            const icon = document.getElementById('themeIcon');
 
-            function setIcon(theme) {
-                icon.textContent = theme === 'dark' ? '☀️' : '🌙';
-                toggle.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+            function setLabel(theme) {
+                const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+                toggle.title = label;
+                toggle.setAttribute('aria-label', label);
             }
 
-            // Set initial icon based on current theme
-            setIcon(document.documentElement.getAttribute('data-bs-theme'));
+            setLabel(document.documentElement.getAttribute('data-bs-theme'));
 
             // Toggle on click
             toggle.addEventListener('click', function () {
@@ -142,7 +139,7 @@
                 const next = current === 'dark' ? 'light' : 'dark';
                 document.documentElement.setAttribute('data-bs-theme', next);
                 localStorage.setItem('kerzel-theme', next);
-                setIcon(next);
+                setLabel(next);
             });
         })();
     </script>

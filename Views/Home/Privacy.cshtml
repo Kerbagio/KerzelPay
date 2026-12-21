@@ -1,6 +1,31 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="container mt-4" style="max-width: 720px;">
+    <h1 class="h2 mb-3">Privacy</h1>
+    <p>Kerzel Pay is a student project from USJ.</p>
+
+    <h2 class="h5 mt-4">What it saves</h2>
+    <p>
+        Your name, email and phone number, your accounts and transfers, the people you save as beneficiaries,
+        and any review you write. Reviews show your first name and the first letter of your last name.
+    </p>
+
+    <h2 class="h5 mt-4">What goes to other services</h2>
+    <ul>
+        <li>Card top-ups are paid on Stripe's page. Kerzel Pay never sees your card number.</li>
+        <li>If you sign in with Google, Google shares your name and email with Kerzel Pay.</li>
+        <li>
+            The assistant sends your messages to Google Gemini with your own key. If you're signed in,
+            it also sends your name, email, balances and last 5 transfers.
+        </li>
+        <li>Maps load from OpenStreetMap and Esri.</li>
+    </ul>
+
+    <h2 class="h5 mt-4">Your copy</h2>
+    <p class="mb-0">
+        Signed in, you can download your personal data from
+        <a asp-area="Identity" asp-page="/Account/Manage/PersonalData">Account settings</a>.
+    </p>
+</div>

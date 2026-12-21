@@ -1,14 +1,13 @@
 ﻿@model KerzelPay.ViewComponents.NotificationBellModel
 
 <li class="nav-item dropdown">
-    <a class="nav-link position-relative" href="#" role="button"
-       data-bs-toggle="dropdown" aria-expanded="false">
-        🔔
+    <a class="nav-link kp-icon-link" href="#" role="button"
+       data-bs-toggle="dropdown" aria-expanded="false"
+       aria-label="Notifications@(Model.UnreadCount > 0 ? $", {Model.UnreadCount} unread" : "")">
+        <partial name="_Icon" model="@("bell")" />
         @if (Model.UnreadCount > 0)
         {
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                @(Model.UnreadCount > 9 ? "9+" : Model.UnreadCount.ToString())
-            </span>
+            <span class="kp-count">@(Model.UnreadCount > 9 ? "9+" : Model.UnreadCount.ToString())</span>
         }
     </a>
     <ul class="dropdown-menu dropdown-menu-end" style="min-width: 320px;">
@@ -34,7 +33,7 @@
                             @n.CreatedAt.ToBeirut().ToString("dd MMM HH:mm")
                             @if (!n.IsRead)
                             {
-                                <span class="badge bg-primary ms-1">new</span>
+                                <span class="badge bg-primary ms-1">New</span>
                             }
                         </small>
                         <div>@n.Title</div>

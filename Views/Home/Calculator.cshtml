@@ -1,44 +1,29 @@
 ﻿@{
-    ViewData["Title"] = "Transfer Calculator";
+    ViewData["Title"] = "Transfer calculator";
 }
-
-
 
 <partial name="_TransferCalculator" />
 
 <div class="container mb-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8 text-center">
-            <h5 class="mb-3">💡 How it works</h5>
-            <div class="row text-start">
-                <div class="col-md-4 mb-3">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                            <h6>🌍 Live rates</h6>
-                            <small class="text-muted">
-                                Exchange rates pulled from the European Central Bank — same rates real banks use.
-                            </small>
-                        </div>
+        <div class="col-lg-8">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="kp-feature">
+                        <h3>Rates</h3>
+                        <p>Euro and pound rates come from the European Central Bank. Kerzel Pay sets the Lebanese pound rate.</p>
                     </div>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                            <h6>💯 No hidden fees</h6>
-                            <small class="text-muted">
-                                What you see is what you pay. Commission is shown upfront.
-                            </small>
-                        </div>
+                <div class="col-md-4">
+                    <div class="kp-feature">
+                        <h3>Fee</h3>
+                        <p>The fee is added to what you send. It isn't taken from what the recipient gets.</p>
                     </div>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <div class="card shadow-sm h-100">
-                        <div class="card-body">
-                            <h6>⚡ Instant transfers</h6>
-                            <small class="text-muted">
-                                Send money to other Kerzel Pay accounts in seconds, or to mobile numbers for cash pickup.
-                            </small>
-                        </div>
+                <div class="col-md-4">
+                    <div class="kp-feature">
+                        <h3>Arrival</h3>
+                        <p>Money sent to an account arrives right away. Money sent to a phone number waits until it's collected.</p>
                     </div>
                 </div>
             </div>

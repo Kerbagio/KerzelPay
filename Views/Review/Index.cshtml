@@ -1,28 +1,27 @@
 ﻿@model IEnumerable<KerzelPay.Models.Review>
 @{
-    ViewData["Title"] = "Customer Reviews";
+    ViewData["Title"] = "Customer reviews";
     var average = ViewBag.AverageRating ?? 0.0;
     var total = ViewBag.TotalReviews ?? 0;
 }
 
 <div class="container mt-4">
     <div class="text-center mb-5">
-        <h2>⭐ What Our Customers Say</h2>
+        <h2>Customer reviews</h2>
         @if (total > 0)
         {
             <p class="lead">
-                <strong>@average</strong> / 5
-                — based on @total review@(total == 1 ? "" : "s")
+                <strong>@average</strong> out of 5, from @total review@(total == 1 ? "" : "s")
             </p>
         }
         else
         {
-            <p class="text-muted">No reviews yet. Be the first!</p>
+            <p class="text-muted">No reviews yet.</p>
         }
 
         @if (User.Identity?.IsAuthenticated == true && User.IsInRole(KerzelPay.Constants.Roles.User))
         {
-            <a asp-action="Create" class="btn btn-primary mt-2">+ Write a Review</a>
+            <a asp-action="Create" class="btn btn-primary mt-2">Write a review</a>
         }
     </div>
 
@@ -42,7 +41,7 @@
                                     }
                                     else
                                     {
-                                        <span style="color: #ddd; font-size: 1.2em;">★</span>
+                                        <span style="color: var(--kp-border); font-size: 1.2em;">★</span>
                                     }
                                 }
                             </div>
@@ -53,7 +52,7 @@
                             <p class="card-text">@review.Comment</p>
                         }
                         <small class="text-muted">
-                            — @(review.User?.FirstName ?? "Anonymous") @(review.User?.LastName?.Substring(0, 1) ?? "")
+                            @(review.User?.FirstName ?? "Anonymous") @(review.User?.LastName?.Substring(0, 1) ?? "")
                         </small>
                     </div>
                 </div>

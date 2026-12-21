@@ -1,27 +1,24 @@
 ﻿@{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Admin dashboard";
 }
 
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>⚙️ Admin Dashboard</h2>
+        <h2 class="mb-0">Admin dashboard</h2>
         <small class="text-muted">@BeirutTime.Now.ToString("dddd, dd MMMM yyyy")</small>
     </div>
 
-    <!-- Stat cards -->
-    <div class="row mb-4">
-        <div class="col-md-6 col-xl-3 mb-3">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
             <div class="kp-stat">
-                <div class="kp-stat-icon" style="background: linear-gradient(135deg, #0066FF, #4D8FFF);">👥</div>
-                <div class="kp-stat-label">Total Users</div>
+                <div class="kp-stat-label">Users</div>
                 <div class="kp-stat-value">@ViewBag.TotalUsers</div>
             </div>
         </div>
-        <div class="col-md-6 col-xl-3 mb-3">
+        <div class="col-6 col-xl-3">
             <div class="kp-stat">
-                <div class="kp-stat-icon" style="background: linear-gradient(135deg, #00C896, #00D4AA);">🏪</div>
                 <div class="kp-stat-label">
-                    Active Agents
+                    Active agents
                     @if ((int)ViewBag.PendingAgents > 0)
                     {
                         <span class="badge bg-warning ms-1">@ViewBag.PendingAgents pending</span>
@@ -30,130 +27,98 @@
                 <div class="kp-stat-value">@ViewBag.TotalAgents</div>
             </div>
         </div>
-        <div class="col-md-6 col-xl-3 mb-3">
+        <div class="col-6 col-xl-3">
             <div class="kp-stat">
-                <div class="kp-stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">💸</div>
-                <div class="kp-stat-label">Total Transfers</div>
+                <div class="kp-stat-label">Transfers</div>
                 <div class="kp-stat-value">@ViewBag.TotalTransfers</div>
             </div>
         </div>
-        <div class="col-md-6 col-xl-3 mb-3">
+        <div class="col-6 col-xl-3">
             <div class="kp-stat">
-                <div class="kp-stat-icon" style="background: linear-gradient(135deg, #FFB020, #FF8C42);">💰</div>
-                <div class="kp-stat-label">Commission Earned</div>
+                <div class="kp-stat-label">Commission earned</div>
                 <div class="kp-stat-value">$@(((decimal)ViewBag.TotalCommission).ToString("N2"))</div>
             </div>
         </div>
     </div>
 
-    <!-- Charts -->
-    <div class="row mb-4">
-        <div class="col-md-8 mb-3">
-            <div class="card shadow-sm">
+    <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+            <div class="card h-100">
                 <div class="card-body">
-                    <h5>📈 Transfers — Last 30 Days</h5>
-                    <canvas id="transfersChart" height="100"></canvas>
+                    <h5>Transfers per day, last 30 days</h5>
+                    <div class="kp-chart"><canvas id="transfersChart"></canvas></div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4 mb-3">
-            <div class="card shadow-sm">
+        <div class="col-lg-4">
+            <div class="card h-100">
                 <div class="card-body">
-                    <h5>💱 Currency Breakdown</h5>
-                    <canvas id="currencyChart"></canvas>
+                    <h5>Transfers by currency</h5>
+                    <div class="kp-chart"><canvas id="currencyChart"></canvas></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Quick navigation -->
-    <!-- Quick navigation -->
-    <div class="row">
-        <div class="col-md-4 col-lg mb-3">
-            <a asp-action="Agents" class="text-decoration-none">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body text-center">
-                        <h1>🏪</h1><h5>Manage Agents</h5>
-                    </div>
-                </div>
-            </a>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg">
+            <a asp-action="Agents" class="kp-link-card"><strong>Agents</strong>Approve, reject or suspend stores</a>
         </div>
-        <div class="col-md-4 col-lg mb-3">
-            <a asp-action="Users" class="text-decoration-none">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body text-center">
-                        <h1>👥</h1><h5>Users</h5>
-                    </div>
-                </div>
-            </a>
+        <div class="col-sm-6 col-lg">
+            <a asp-action="Users" class="kp-link-card"><strong>Users</strong>Change roles or delete accounts</a>
         </div>
-        <div class="col-md-4 col-lg mb-3">
-            <a asp-action="Currencies" class="text-decoration-none">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body text-center">
-                        <h1>💱</h1><h5>Currencies</h5>
-                    </div>
-                </div>
-            </a>
+        <div class="col-sm-6 col-lg">
+            <a asp-action="Currencies" class="kp-link-card"><strong>Currencies</strong>Update rates, switch currencies on or off</a>
         </div>
-        <div class="col-md-4 col-lg mb-3">
-            <a asp-action="Transfers" class="text-decoration-none">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body text-center">
-                        <h1>📜</h1><h5>All Transfers</h5>
-                    </div>
-                </div>
-            </a>
+        <div class="col-sm-6 col-lg">
+            <a asp-action="Transfers" class="kp-link-card"><strong>Transfers</strong>Search, filter and export to CSV</a>
         </div>
-        <div class="col-md-4 col-lg mb-3">
-            <a asp-action="Settings" class="text-decoration-none">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body text-center">
-                        <h1>⚙️</h1><h5>Settings</h5>
-                    </div>
-                </div>
-            </a>
+        <div class="col-sm-6 col-lg">
+            <a asp-action="Settings" class="kp-link-card"><strong>Settings</strong>Set the transfer and agent commission</a>
         </div>
     </div>
+</div>
+
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script>
         const dailyData = @Html.Raw(ViewBag.DailyTransfersJson);
         const currencyData = @Html.Raw(ViewBag.CurrencyBreakdownJson);
 
-        // Bar chart — transfers per day, one bar for each of the last 30 days
-        new Chart(document.getElementById('transfersChart'), {
+        const count = { beginAtZero: true, ticks: { precision: 0 } };
+        const bars = data => ({ label: 'Transfers', data, backgroundColor: '#0066FF', borderRadius: 4, maxBarThickness: 28 });
+        const options = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+
+        // One bar for each of the last 30 days
+        const daily = new Chart(document.getElementById('transfersChart'), {
             type: 'bar',
             data: {
                 labels: dailyData.map(d => new Date(d.date + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })),
-                datasets: [{
-                    label: 'Transfers',
-                    data: dailyData.map(d => d.count),
-                    backgroundColor: '#0d6efd',
-                    borderRadius: 4
-                }]
+                datasets: [bars(dailyData.map(d => d.count))]
             },
-            options: {
-                responsive: true,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
-                    y: { beginAtZero: true, ticks: { precision: 0 } }
-                }
-            }
+            options: { ...options, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: count } }
         });
 
-        // Pie chart — currency breakdown
-        new Chart(document.getElementById('currencyChart'), {
-            type: 'doughnut',
-            data: {
-                labels: currencyData.map(c => c.Currency),
-                datasets: [{
-                    data: currencyData.map(c => c.Count),
-                    backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1']
-                }]
-            },
-            options: { responsive: true }
+        // One bar per currency, the most used first
+        currencyData.sort((a, b) => b.Count - a.Count);
+        const byCurrency = new Chart(document.getElementById('currencyChart'), {
+            type: 'bar',
+            data: { labels: currencyData.map(c => c.Currency), datasets: [bars(currencyData.map(c => c.Count))] },
+            options: { ...options, indexAxis: 'y', scales: { x: count, y: { grid: { display: false } } } }
         });
+
+        // Axis text and grid lines follow light and dark mode
+        function paint() {
+            const css = getComputedStyle(document.documentElement);
+            for (const chart of [daily, byCurrency]) {
+                for (const axis of Object.values(chart.options.scales)) {
+                    axis.ticks = { ...axis.ticks, color: css.getPropertyValue('--kp-text-muted') };
+                    axis.grid = { ...axis.grid, color: css.getPropertyValue('--kp-border') };
+                }
+                chart.update('none');
+            }
+        }
+        paint();
+        new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['data-bs-theme'] });
     </script>
 }

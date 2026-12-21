@@ -78,7 +78,7 @@ namespace KerzelPay.Services
                 _db.Notifications.Add(new Notification
                 {
                     UserId = account.UserId,
-                    Title = "Cash deposit received 💵",
+                    Title = "Cash deposit received",
                     Message = $"You deposited {account.Currency.Symbol}{amount:N2} via agent " +
                               $"{agent.StoreName}. Tracking: {transfer.TrackingNumber}"
                 });
@@ -144,7 +144,7 @@ namespace KerzelPay.Services
                     _db.Notifications.Add(new Notification
                     {
                         UserId = transfer.SourceAccount.UserId,
-                        Title = "Your OMT transfer was collected ✅",
+                        Title = "Your OMT transfer was collected",
                         Message = $"{transfer.RecipientName} picked up " +
                                   $"{transfer.SourceCurrencyCode} {transfer.Amount:N2} at " +
                                   $"{agent.StoreName}. Tracking: {transfer.TrackingNumber}"

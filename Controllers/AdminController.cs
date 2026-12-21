@@ -107,7 +107,7 @@ namespace KerzelPay.Controllers
             _db.Notifications.Add(new Notification
             {
                 UserId = agent.UserId,
-                Title = "Agent application approved 🎉",
+                Title = "Agent application approved",
                 Message = "You can now access the Agent Dashboard."
             });
             agent.IsResubmission = false;
@@ -178,7 +178,7 @@ namespace KerzelPay.Controllers
             _db.Notifications.Add(new Notification
             {
                 UserId = agent.UserId,
-                Title = "Agent account reactivated ✅",
+                Title = "Agent account reactivated",
                 Message = "Your suspension has been lifted. You can access the Agent Dashboard again."
             });
 

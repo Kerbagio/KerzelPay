@@ -140,7 +140,7 @@ namespace KerzelPay.Services
             }
             catch (Exception ex)
             {
-                await dbTransaction.RollbackAsync();  // ❌ something failed, undo everything
+                await dbTransaction.RollbackAsync();  // something failed, undo everything
                 return TransferResult.Fail($"Transfer failed: {ex.Message}");
             }
         }

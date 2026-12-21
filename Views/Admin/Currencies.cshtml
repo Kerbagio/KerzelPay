@@ -5,26 +5,27 @@
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between mb-3">
-        <h2>💱 Currencies</h2>
-        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">← Dashboard</a>
+        <h2>Currencies</h2>
+        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">Back to dashboard</a>
     </div>
 
     <div class="alert alert-info">
-        💡 Rates are stored as <strong>"how many of this currency = 1 USD"</strong>.
-        LBP is manually managed by admin — the API refresh skips it.
+        Each rate is how much you get for 1 US dollar. The refresh button takes the euro and pound rates
+        from the European Central Bank. Set the Lebanese pound rate by hand.
     </div>
 
     <form asp-action="RefreshRates" method="post" class="mb-3">
         @Html.AntiForgeryToken()
         <button type="submit" class="btn btn-primary">
-            🔄 Refresh Live Rates (Frankfurter / ECB)
+            Refresh live rates
         </button>
     </form>
 
     <div class="card shadow-sm">
+        <div class="table-responsive">
         <table class="table mb-0">
             <thead class="table-light">
-                <tr><th>Code</th><th>Name</th><th>Rate (per USD)</th><th>Status</th><th></th></tr>
+                <tr><th>Code</th><th>Name</th><th>Rate for 1 USD</th><th>Status</th><th></th></tr>
             </thead>
             <tbody>
                 @foreach (var c in Model)
@@ -51,5 +52,6 @@
                 }
             </tbody>
         </table>
+        </div>
     </div>
 </div>

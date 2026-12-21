@@ -9,24 +9,7 @@
             <div class="kp-receipt">
                 <div class="kp-receipt-header">
                     <img src="~/img/logo.svg" alt="Kerzel Pay" />
-                    <div>
-                        <div class="kp-receipt-badge">
-                            @if (Model.Status == KerzelPay.Models.TransferStatus.Completed)
-                            {
-                                <span class="badge bg-success">✓ Completed</span>
-                            }
-                            else if (Model.Status == KerzelPay.Models.TransferStatus.Pending)
-                            {
-
-                                <span class="badge bg-warning">⏳ Pending</span>
-                            }
-                            else
-                            {
-
-                                <span class="badge bg-danger">@Model.Status</span>
-                            }
-                        </div>
-                    </div>
+                    <span class="badge @Model.Status.BadgeClass()">@Model.Status</span>
                 </div>
 
                 <div class="kp-receipt-amount">
@@ -48,11 +31,11 @@
                 </div>
                 <div class="kp-receipt-row">
                     <span>Date</span>
-                    <strong>@Model.CreatedAt.ToBeirut().ToString("dd MMM yyyy · HH:mm")</strong>
+                    <strong>@Model.CreatedAt.ToBeirut().ToString("dd MMM yyyy, HH:mm")</strong>
                 </div>
                 <div class="kp-receipt-row">
                     <span>Type</span>
-                    <strong>@Model.Type</strong>
+                    <strong>@Model.Type.Label()</strong>
                 </div>
                 @if (Model.SourceAccount != null)
                 {
@@ -97,13 +80,13 @@
                 <div class="kp-receipt-divider"></div>
 
                 <div class="kp-receipt-footer">
-                    💸 Powered by Kerzel Pay · @DateTime.Now.Year
+                    Kerzel Pay, @BeirutTime.Now.Year
                 </div>
             </div>
 
             <div class="d-flex justify-content-center gap-2 mt-4 d-print-none">
-                <a asp-controller="Account" asp-action="Index" class="btn btn-outline-secondary">← My accounts</a>
-                <button onclick="window.print()" class="btn btn-primary">🖨️ Print receipt</button>
+                <a asp-controller="Account" asp-action="Index" class="btn btn-outline-secondary">My accounts</a>
+                <button onclick="window.print()" class="btn btn-primary">Print receipt</button>
             </div>
         </div>
     </div>

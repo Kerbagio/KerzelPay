@@ -1,14 +1,14 @@
 ﻿<!-- Floating chat bubble -->
 <div id="kerzelChatWidget">
-    <button id="chatToggle" class="chat-bubble" title="Need help?">
-        💬
+    <button id="chatToggle" class="chat-bubble" title="Ask the assistant" aria-label="Ask the assistant">
+        <partial name="_Icon" model="@("chat")" />
     </button>
 
     <div id="chatWindow" class="chat-window" style="display: none;">
         <div class="chat-header">
             <div>
-                <strong>💬 Kerzel Assistant</strong>
-                <small class="d-block">Powered by AI · Always here to help</small>
+                <strong>Kerzel Pay assistant</strong>
+                <small class="d-block">Answers come from Google Gemini</small>
             </div>
             <button id="chatClose" class="chat-close" aria-label="Close chat">×</button>
         </div>
@@ -35,14 +35,13 @@
         <div id="chatMessages" class="chat-messages">
             <div class="chat-msg bot">
                 <div class="chat-bubble-text">
-                    👋 Hi! I'm the Kerzel Pay assistant. Ask me anything about
-                    sending money, accounts, agents, or our fees.
+                    Ask about sending money, accounts, agents or fees.
                 </div>
             </div>
         </div>
 
         <div class="chat-input-area">
-            <input id="chatInput" type="text" placeholder="Type your question..."
+            <input id="chatInput" type="text" placeholder="Type your question" aria-label="Your question"
                    maxlength="500" />
             <button id="chatSend">Send</button>
         </div>
@@ -55,56 +54,60 @@
         position: fixed;
         bottom: 24px;
         right: 24px;
-        z-index: 9999;
-        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        z-index: 1040;
     }
 
     .chat-bubble {
-        width: 60px;
-        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--kp-primary);
         color: white;
         border: none;
-        font-size: 28px;
-        cursor: pointer;
-        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
-        transition: transform 0.2s;
+        box-shadow: var(--kp-shadow-md);
+        transition: var(--kp-transition);
     }
 
         .chat-bubble:hover {
-            transform: scale(1.08);
+            background: var(--kp-primary-dark);
         }
 
     .chat-window {
         position: absolute;
-        bottom: 80px;
+        bottom: 0;
         right: 0;
         width: 360px;
         height: 500px;
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        background: var(--kp-surface);
+        color: var(--kp-text);
+        border: 1px solid var(--kp-border);
+        border-radius: var(--kp-radius-md);
+        box-shadow: var(--kp-shadow-lg);
         display: flex;
         flex-direction: column;
         overflow: hidden;
     }
 
     .chat-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
         padding: 14px 18px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        border-bottom: 1px solid var(--kp-border);
     }
+
+        .chat-header small {
+            color: var(--kp-text-muted);
+        }
 
     .chat-close {
         background: none;
         border: none;
-        color: white;
+        color: var(--kp-text-muted);
         font-size: 28px;
-        cursor: pointer;
         line-height: 1;
     }
 
@@ -112,7 +115,6 @@
         flex: 1;
         overflow-y: auto;
         padding: 16px;
-        background: #f8f9fa;
     }
 
     .chat-msg {
@@ -124,78 +126,64 @@
             justify-content: flex-end;
         }
 
-        .chat-msg.bot {
-            justify-content: flex-start;
-        }
-
     .chat-bubble-text {
         max-width: 80%;
         padding: 10px 14px;
-        border-radius: 16px;
+        border-radius: var(--kp-radius);
+        background: var(--kp-surface-2);
         font-size: 14px;
         line-height: 1.5;
         white-space: pre-wrap;
     }
 
     .chat-msg.user .chat-bubble-text {
-        background: #0d6efd;
+        background: var(--kp-primary);
         color: white;
-        border-bottom-right-radius: 4px;
-    }
-
-    .chat-msg.bot .chat-bubble-text {
-        background: white;
-        color: #333;
-        border: 1px solid #e9ecef;
-        border-bottom-left-radius: 4px;
     }
 
     .chat-msg.typing .chat-bubble-text {
-        font-style: italic;
-        color: #888;
+        color: var(--kp-text-muted);
     }
 
     .chat-input-area {
         padding: 12px;
-        border-top: 1px solid #e9ecef;
+        border-top: 1px solid var(--kp-border);
         display: flex;
         gap: 8px;
-        background: white;
     }
 
-        .chat-input-area input {
+        .chat-input-area input, .chat-key input {
             flex: 1;
-            border: 1px solid #ced4da;
-            border-radius: 20px;
-            padding: 8px 14px;
-            outline: none;
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--kp-text-muted);
+            border-radius: var(--kp-radius);
+            padding: 8px 12px;
+            background: var(--kp-surface);
+            color: var(--kp-text);
         }
 
-            .chat-input-area input:focus {
-                border-color: #667eea;
-            }
-
-        .chat-input-area button {
-            background: #0d6efd;
+        .chat-input-area button, .chat-key button {
+            background: var(--kp-primary);
             color: white;
             border: none;
-            border-radius: 20px;
+            border-radius: var(--kp-radius);
             padding: 8px 16px;
-            cursor: pointer;
-            font-weight: 500;
+            font-weight: 600;
         }
 
+            .chat-input-area button:hover, .chat-key button:hover {
+                background: var(--kp-primary-dark);
+            }
+
             .chat-input-area button:disabled {
-                background: #ccc;
-                cursor: not-allowed;
+                opacity: 0.5;
             }
 
     .chat-key {
         flex: 1;
         overflow-y: auto;
         padding: 18px;
-        background: #f8f9fa;
-        color: #333;
         font-size: 14px;
         line-height: 1.5;
     }
@@ -210,73 +198,29 @@
             margin-bottom: 4px;
         }
 
-        .chat-key input {
-            width: 100%;
-            border: 1px solid #8a94a0;
-            border-radius: 8px;
-            padding: 10px 12px;
-            background: white;
-            color: #222;
-        }
-
         .chat-key .chat-key-error {
-            color: #b02a37;
+            color: var(--kp-danger);
             margin: 8px 0 0;
         }
 
         .chat-key button {
             width: 100%;
             margin: 12px 0;
-            padding: 10px 16px;
-            border: none;
-            border-radius: 20px;
-            background: #0d6efd;
-            color: white;
-            font-weight: 500;
-        }
-
-        .chat-key a {
-            color: #0a58ca;
         }
 
         .chat-key small {
             display: block;
-            color: #565e66;
+            color: var(--kp-text-muted);
         }
 
     .chat-key-remove {
         border: none;
-        background: white;
-        color: #565e66;
+        background: none;
+        color: var(--kp-text-muted);
         font-size: 12px;
         padding: 0 0 10px;
         text-decoration: underline;
     }
-
-    [data-bs-theme="dark"] .chat-key,
-    [data-bs-theme="dark"] .chat-key-remove {
-        background: #1a1a1a;
-        color: #e9ecef;
-    }
-
-        [data-bs-theme="dark"] .chat-key input {
-            background: #2a2a2a;
-            color: #e9ecef;
-            border-color: #6c757d;
-        }
-
-        [data-bs-theme="dark"] .chat-key a {
-            color: #6ea8fe;
-        }
-
-        [data-bs-theme="dark"] .chat-key small,
-        [data-bs-theme="dark"] .chat-key-remove {
-            color: #adb5bd;
-        }
-
-        [data-bs-theme="dark"] .chat-key .chat-key-error {
-            color: #ea868f;
-        }
 
     /* Show either the key form or the conversation, never both */
     .chat-window.needs-key .chat-messages,
@@ -357,7 +301,7 @@
 
         close.addEventListener('click', () => {
             window_.style.display = 'none';
-            toggle.style.display = 'block';
+            toggle.style.display = 'flex';
         });
 
         function appendMessage(text, isUser, isTyping = false) {

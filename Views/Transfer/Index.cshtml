@@ -1,21 +1,21 @@
 ﻿@model IEnumerable<KerzelPay.Models.Transfer>
 @{
-    ViewData["Title"] = "Transactions";
+    ViewData["Title"] = "Transfers";
     var currentUserId = ViewBag.CurrentUserId as string;
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>📜 Transactions</h2>
-        <a asp-action="Create" class="btn btn-primary">+ New Transfer</a>
+        <h2>Transfers</h2>
+        <a asp-action="Create" class="btn btn-primary">Send money</a>
     </div>
 
     @if (!Model.Any())
     {
         <div class="alert alert-info text-center py-5">
-            <h5>No transactions yet.</h5>
-            <p class="text-muted">Your transfer history will appear here.</p>
-            <a asp-action="Create" class="btn btn-primary mt-2">Make your first transfer</a>
+            <h5>No transfers yet.</h5>
+            <p class="text-muted">Everything you send and receive will be listed here.</p>
+            <a asp-action="Create" class="btn btn-primary mt-2">Send money</a>
         </div>
     }
     else
@@ -27,8 +27,7 @@
                         <tr>
                             <th>Date</th>
                             <th>Type</th>
-                            <th>Tracking</th>
-                            <th>Direction</th>
+                            <th>Tracking number</th>
                             <th>Amount</th>
                             <th>Status</th>
                             <th></th>
@@ -45,42 +44,12 @@
                                     <small>@t.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small><br />
                                     <small class="text-muted">@t.CreatedAt.ToBeirut().ToString("HH:mm")</small>
                                 </td>
-                                <td>
-                                    @switch (t.Type)
-                                    {
-                                        case KerzelPay.Models.TransferType.AccountToAccount:
-                                            <span class="badge bg-primary">A2A</span>
-                                            break;
-                                        case KerzelPay.Models.TransferType.MobileOmt:
-                                            <span class="badge bg-info">OMT</span>
-                                            break;
-                                        case KerzelPay.Models.TransferType.TopUp:
-                                            <span class="badge bg-success">Top-Up</span>
-                                            break;
-                                        case KerzelPay.Models.TransferType.CashOut:
-                                            <span class="badge bg-warning">Cash-Out</span>
-                                            break;
-                                    }
-                                </td>
+                                <td>@t.Type.Label()</td>
                                 <td><code class="small">@t.TrackingNumber</code></td>
-                                <td>
-                                    @if (isSender && !isReceiver)
-                                    {
-                                        <span class="text-danger">↗ Sent</span>
-                                    }
-                                    else if (isReceiver && !isSender)
-                                    {
-                                        <span class="text-success">↙ Received</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">—</span>
-                                    }
-                                </td>
                                 <td>
                                     @if (isSender)
                                     {
-                                        <strong class="text-danger">
+                                        <strong>
                                             -@t.SourceCurrencyCode @t.Amount.ToString("N2")
                                         </strong>
                                     }

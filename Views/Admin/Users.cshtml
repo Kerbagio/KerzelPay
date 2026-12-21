@@ -8,8 +8,8 @@
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between mb-3">
-        <h2>👥 Users (@Model.Count())</h2>
-        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">← Dashboard</a>
+        <h2>Users (@Model.Count())</h2>
+        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">Back to dashboard</a>
     </div>
 
     <form asp-action="Users" method="get" class="row g-2 mb-3">
@@ -30,9 +30,10 @@
     </form>
 
     <div class="card shadow-sm">
+        <div class="table-responsive">
         <table class="table mb-0">
             <thead class="table-light">
-                <tr><th>Name</th><th>Email</th><th>Roles</th><th>Created</th><th class="text-end">Role Actions</th></tr>
+                <tr><th>Name</th><th>Email</th><th>Roles</th><th>Created</th><th class="text-end">Actions</th></tr>
             </thead>
             <tbody>
                 @foreach (var u in Model)
@@ -61,8 +62,8 @@
                                 <!-- Add role dropdown -->
                                 <div class="dropdown d-inline">
                                     <button class="btn btn-sm btn-outline-success dropdown-toggle"
-                                            data-bs-toggle="dropdown">
-                                        + Role
+                                            data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>
+                                        Add role
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         @foreach (var role in new[] { "Admin", "Agent", "User" })
@@ -88,8 +89,8 @@
                                 {
                                     <div class="dropdown d-inline">
                                         <button class="btn btn-sm btn-outline-danger dropdown-toggle"
-                                                data-bs-toggle="dropdown">
-                                            − Role
+                                                data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'>
+                                            Remove role
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             @foreach (var role in userRoleList)
@@ -112,19 +113,19 @@
 
                                 @* Delete user *@
                                 <a asp-action="DeleteUser" asp-route-id="@u.Id"
-                                   class="btn btn-sm btn-outline-danger ms-1"
-                                   title="Delete user">
-                                    🗑️
+                                   class="btn btn-sm btn-outline-danger ms-1">
+                                    Delete
                                 </a>
                             }
                             else
                             {
-                                <span class="badge bg-dark">🔒 Super Admin</span>
+                                <span class="badge bg-dark">Super admin</span>
                             }
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
+        </div>
     </div>
 </div>

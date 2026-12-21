@@ -1,48 +1,43 @@
 ﻿@model KerzelPay.Models.Agent
 @{
-    ViewData["Title"] = "Application Status";
+    ViewData["Title"] = "Store details";
 }
 
 <div class="container mt-4">
     <div class="row justify-content-center">
         <div class="col-md-7">
-            <div class="card shadow-sm">
-                <div class="card-body text-center">
+            <div class="card">
+                <div class="card-body">
                     @switch (Model.Status)
                     {
                         case KerzelPay.Models.AgentStatus.Pending:
-                            <div class="display-1">⏳</div>
-                            <h3 class="text-warning">Under Review</h3>
-                            <p class="lead">Your agent application is being reviewed by our team.</p>
+                            <h3>Your store is being reviewed</h3>
                             <p class="text-muted">
-                                Submitted: @Model.CreatedAt.ToBeirut().ToString("dd MMM yyyy 'at' HH:mm")
+                                Sent on @Model.CreatedAt.ToBeirut().ToString("dd MMM yyyy 'at' HH:mm").
+                                You'll get a notification when an admin has decided.
                             </p>
                             break;
 
                         case KerzelPay.Models.AgentStatus.Approved:
-                            <div class="display-1">✅</div>
-                            <h3 class="text-success">Approved!</h3>
-                            <p class="lead">Congratulations! You're now a Kerzel Pay agent.</p>
-                            <a asp-action="Dashboard" class="btn btn-primary mt-3">Go to Agent Dashboard →</a>
+                            <h3>Your store is approved</h3>
+                            <p class="text-muted">You can take cash deposits and pay out transfers.</p>
+                            <a asp-action="Dashboard" class="btn btn-primary">Open the agent dashboard</a>
                             break;
 
                         case KerzelPay.Models.AgentStatus.Rejected:
-                            <div class="display-1">❌</div>
-                            <h3 class="text-danger">Application Rejected</h3>
-                            <p class="lead">Unfortunately, your application was not approved.</p>
-                            <p class="text-muted">Please contact support for more information.</p>
+                            <h3>Your application wasn't approved</h3>
+                            <p class="text-muted">Contact support if you want to know why.</p>
                             break;
 
                         case KerzelPay.Models.AgentStatus.Suspended:
-                            <div class="display-1">⚠️</div>
-                            <h3 class="text-warning">Account Suspended</h3>
-                            <p class="lead">Your agent account has been suspended.</p>
+                            <h3>Your store is suspended</h3>
+                            <p class="text-muted">You can't take cash deposits or pay out transfers for now.</p>
                             break;
                     }
 
                     <hr />
 
-                    <dl class="row text-start mb-0">
+                    <dl class="row mb-0">
                         <dt class="col-sm-4">Store name</dt>
                         <dd class="col-sm-8">@Model.StoreName</dd>
 
@@ -53,9 +48,7 @@
                         <dd class="col-sm-8">@(Model.WorkingHours ?? "Not specified")</dd>
 
                         <dt class="col-sm-4">Coordinates</dt>
-                        <dd class="col-sm-8">
-                            <small>@Model.Latitude.ToString("F4"), @Model.Longitude.ToString("F4")</small>
-                        </dd>
+                        <dd class="col-sm-8 mb-0">@Model.Latitude.ToString("F4"), @Model.Longitude.ToString("F4")</dd>
                     </dl>
                 </div>
             </div>

@@ -23,8 +23,8 @@ namespace KerzelPay.Services
 <html>
 <body style='margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background:#f4f4f7;'>
     <div style='max-width:600px; margin:30px auto; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 2px 4px rgba(0,0,0,0.05);'>
-        <div style='background:#0d6efd; color:#fff; padding:24px; text-align:center;'>
-            <h1 style='margin:0; font-size:24px;'>💸 Kerzel Pay</h1>
+        <div style='background:#0066FF; color:#fff; padding:24px; text-align:center;'>
+            <h1 style='margin:0; font-size:24px;'>Kerzel Pay</h1>
         </div>
         <div style='padding:32px;'>
             {htmlMessage}

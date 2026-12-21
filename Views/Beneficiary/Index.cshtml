@@ -6,8 +6,8 @@
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>👥 Beneficiaries</h2>
-        <a asp-action="Create" class="btn btn-primary">+ Add Beneficiary</a>
+        <h2>Beneficiaries</h2>
+        <a asp-action="Create" class="btn btn-primary">Add a beneficiary</a>
     </div>
 
     <form asp-action="Index" method="get" class="mb-3">
@@ -32,7 +32,7 @@
             else
             {
                 <h5>You haven't added any beneficiaries yet.</h5>
-                <p class="text-muted">Add your first recipient to start sending money faster.</p>
+                <p class="text-muted">Save someone once, then pick them from a list when you send money.</p>
                 <a asp-action="Create" class="btn btn-primary mt-2">Add a beneficiary</a>
             }
         </div>

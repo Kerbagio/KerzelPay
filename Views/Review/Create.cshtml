@@ -1,6 +1,6 @@
 ﻿@model KerzelPay.ViewModels.ReviewViewModel
 @{
-    ViewData["Title"] = "Write a Review";
+    ViewData["Title"] = "Write a review";
 }
 
 <div class="container mt-4">
@@ -8,7 +8,7 @@
         <div class="col-md-6">
             <div class="card shadow-sm">
                 <div class="card-body">
-                    <h3 class="mb-4">⭐ Rate Kerzel Pay</h3>
+                    <h3 class="mb-4">Rate Kerzel Pay</h3>
 
                     <form asp-action="Create" method="post">
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
@@ -28,13 +28,13 @@
                         <div class="mb-3">
                             <label asp-for="Comment" class="form-label">Comment (optional)</label>
                             <textarea asp-for="Comment" class="form-control" rows="4"
-                                      placeholder="Tell us about your experience..."></textarea>
+                                      placeholder="What went well, and what didn't?"></textarea>
                             <span asp-validation-for="Comment" class="text-danger"></span>
                         </div>
 
                         <div class="d-flex justify-content-between">
                             <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-primary">Submit Review</button>
+                            <button type="submit" class="btn btn-primary">Post review</button>
                         </div>
                     </form>
                 </div>
@@ -55,7 +55,7 @@
         }
 
         .star-rating label {
-            color: #ddd;
+            color: var(--kp-border);
             cursor: pointer;
             padding: 0 0.1em;
             transition: color 0.2s;

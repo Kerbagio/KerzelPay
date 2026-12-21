@@ -1,15 +1,15 @@
 ﻿@model IEnumerable<KerzelPay.Models.Transfer>
 @{
-    ViewData["Title"] = "Pending OMT Pickups";
+    ViewData["Title"] = "Pending pickups";
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between mb-3">
-        <h2>📋 Pending OMT Pickups (@Model.Count())</h2>
-        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">← Dashboard</a>
+        <h2>Pending pickups (@Model.Count())</h2>
+        <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">Back to dashboard</a>
     </div>
 
-    <p class="text-muted">Mobile OMT transfers waiting to be picked up at any agent.</p>
+    <p class="text-muted">Money sent to a phone number, waiting to be collected from any agent.</p>
 
     @if (!Model.Any())
     {
@@ -20,6 +20,7 @@
     else
     {
         <div class="card shadow-sm">
+            <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead class="table-light">
                     <tr>
@@ -43,12 +44,13 @@
                             <td><strong>@t.SourceCurrencyCode @t.Amount.ToString("N2")</strong></td>
                             <td>
                                 <a asp-action="CashOutLookup" asp-route-tracking="@t.TrackingNumber"
-                                   class="btn btn-sm btn-success">Process →</a>
+                                   class="btn btn-sm btn-success">Pay out</a>
                             </td>
                         </tr>
                     }
                 </tbody>
             </table>
+            </div>
         </div>
     }
 </div>

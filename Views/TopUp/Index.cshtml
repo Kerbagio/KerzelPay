@@ -1,6 +1,6 @@
 ﻿@model KerzelPay.ViewModels.TopUpViewModel
 @{
-    ViewData["Title"] = "Top Up Account";
+    ViewData["Title"] = "Top up by card";
 }
 
 <div class="container mt-4">
@@ -8,9 +8,9 @@
         <div class="col-md-6">
             <div class="card shadow-sm">
                 <div class="card-body">
-                    <h3 class="mb-3">💰 Top Up Account</h3>
+                    <h3 class="mb-3">Top up by card</h3>
                     <p class="text-muted mb-4">
-                        Account: <code>@Model.AccountSerialNumber</code> — @Model.CurrencyCode
+                        @Model.CurrencyCode account <code>@Model.AccountSerialNumber</code>
                     </p>
 
                     @if (Model.CurrencyCode == "LBP")
@@ -20,7 +20,7 @@
                             Visit a Kerzel Pay partner store to deposit Lebanese Pounds.
                         </div>
                         <a asp-controller="Account" asp-action="Index" class="btn btn-outline-secondary">
-                            ← Back to accounts
+                            Back to accounts
                         </a>
                     }
                     else
@@ -32,14 +32,14 @@
                                 <label asp-for="Amount" class="form-label">Amount</label>
                                 <div class="input-group">
                                     <span class="input-group-text">@Model.CurrencySymbol</span>
-                                    <input asp-for="Amount" type="number" step="0.01" min="1"
+                                    <input asp-for="Amount" type="number" value="@(Model.Amount > 0 ? Model.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" step="0.01" min="1"
                                            class="form-control" placeholder="50.00" />
                                 </div>
                                 <span asp-validation-for="Amount" class="text-danger"></span>
                             </div>
 
                             <div class="alert alert-secondary small">
-                                💡 You'll be redirected to Stripe to enter your card details securely.
+                                You'll enter your card details on Stripe's page.
                                 In test mode, use card number <code>4242 4242 4242 4242</code>,
                                 any future expiry, and any 3-digit CVC.
                             </div>
@@ -48,8 +48,8 @@
                                 <a asp-controller="Account" asp-action="Index" class="btn btn-outline-secondary">
                                     Cancel
                                 </a>
-                                <button type="submit" class="btn btn-success">
-                                    Continue to Payment →
+                                <button type="submit" class="btn btn-primary">
+                                    Continue to payment
                                 </button>
                             </div>
                         </form>
