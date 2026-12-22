@@ -1,0 +1,32 @@
+﻿@page
+@model DeletePersonalDataModel
+@{
+    ViewData["Title"] = "Delete my login and data";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h3>@ViewData["Title"]</h3>
+
+@if (Model.Blocker != null)
+{
+    <div class="alert alert-warning">@Model.Blocker</div>
+    <a asp-page="./PersonalData" class="btn btn-outline-secondary">Back</a>
+}
+else
+{
+    <div class="alert alert-warning">
+        This deletes your login, accounts, beneficiaries, reviews and notifications. It can't be undone.
+    </div>
+
+    <form id="delete-user" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        @if (Model.RequirePassword)
+        {
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" required placeholder="Password" />
+                <label asp-for="Input.Password" class="form-label"></label>
+            </div>
+        }
+        <button type="submit" class="btn btn-danger">Delete my login and data</button>
+    </form>
+}

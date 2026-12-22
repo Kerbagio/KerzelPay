@@ -527,18 +527,23 @@ namespace KerzelPay.Controllers
                 .Where(a => a.UserId == id)
                 .ToListAsync();
 
-            var totalBalance = accounts.Sum(a => a.Balance);
+            // Balances are in different currencies, so convert them to dollars before adding them up
+            var totalBalance = accounts.Sum(a =>
+                a.Currency.ExchangeRateToUsd > 0 ? a.Balance / a.Currency.ExchangeRateToUsd : 0m);
             var pendingOmtCount = await _db.Transfers
                 .CountAsync(t => t.SourceAccount != null
                               && t.SourceAccount.UserId == id
                               && t.Type == TransferType.MobileOmt
                               && t.Status == TransferStatus.Pending);
 
+            var handledCount = await _db.Transfers.CountAsync(t => t.Agent != null && t.Agent.UserId == id);
+
             var roles = await _userManager.GetRolesAsync(user);
 
             ViewBag.Accounts = accounts;
             ViewBag.TotalBalance = totalBalance;
             ViewBag.PendingOmtCount = pendingOmtCount;
+            ViewBag.HandledCount = handledCount;
             ViewBag.Roles = roles;
             ViewBag.HasPendingTransfers = pendingOmtCount > 0;
             ViewBag.HasPositiveBalance = accounts.Any(a => a.Balance > 0);
@@ -585,6 +590,13 @@ namespace KerzelPay.Controllers
             if (hasPending)
             {
                 TempData["Error"] = "Cannot delete: user has pending OMT transfers awaiting pickup.";
+                return RedirectToAction(nameof(Users));
+            }
+
+            // Refuse if they handled cash as an agent: the record of who paid it out has to stay
+            if (await _db.Transfers.AnyAsync(t => t.Agent != null && t.Agent.UserId == id))
+            {
+                TempData["Error"] = "Cannot delete: this agent has handled transfers. Suspend the store instead.";
                 return RedirectToAction(nameof(Users));
             }
 
