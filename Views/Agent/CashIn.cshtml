@@ -1,7 +1,7 @@
 ﻿@model KerzelPay.ViewModels.CashInViewModel
 @inject KerzelPay.Services.AgentCashService CashService
 @{
-    ViewData["Title"] = "Cash-In Operation";
+    ViewData["Title"] = "Cash in";
     var commissionPercent = await CashService.GetAgentCommissionRateAsync() * 100;
 }
 
@@ -10,9 +10,9 @@
         <div class="col-md-7">
             <div class="card shadow-sm">
                 <div class="card-body">
-                    <h3 class="mb-3">💵 Cash-In Operation</h3>
+                    <h3 class="mb-3">Cash in</h3>
                     <p class="text-muted mb-4">
-                        Customer hands you cash → you credit their Kerzel Pay account.
+                        The customer gives you cash and you add it to their Kerzel Pay account.
                     </p>
 
                     <form asp-action="CashIn" method="post">
@@ -31,11 +31,11 @@
 
                         <div class="mb-3">
                             <label asp-for="Amount" class="form-label fw-bold">Cash amount received</label>
-                            <input asp-for="Amount" type="number" step="0.01" min="0.01"
+                            <input asp-for="Amount" type="number" value="@(Model.Amount > 0 ? Model.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" step="0.01" min="0.01"
                                    class="form-control form-control-lg" placeholder="50.00" />
                             <span asp-validation-for="Amount" class="text-danger"></span>
                             <small class="form-text text-muted">
-                                💡 You earn @commissionPercent.ToString("0.##")% commission on this transaction.
+                                You earn @commissionPercent.ToString("0.##")% commission on this transaction.
                             </small>
                         </div>
 
@@ -46,13 +46,13 @@
                         </div>
 
                         <div class="alert alert-warning small">
-                            ⚠️ Make sure you have received the full cash amount before confirming.
+                            Make sure you have received the full cash amount before confirming.
                         </div>
 
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center">
                             <a asp-action="Dashboard" class="btn btn-outline-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-success btn-lg">
-                                ✓ Confirm Cash-In
+                            <button type="submit" class="btn btn-success">
+                                Confirm cash-in
                             </button>
                         </div>
                     </form>

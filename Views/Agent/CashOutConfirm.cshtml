@@ -1,6 +1,6 @@
 ﻿@model KerzelPay.ViewModels.CashOutViewModel
 @{
-    ViewData["Title"] = "Confirm Cash-Out";
+    ViewData["Title"] = "Confirm cash-out";
     var transfer = ViewBag.Transfer as KerzelPay.Models.Transfer;
 }
 
@@ -9,7 +9,7 @@
         <div class="col-md-7">
             <div class="card shadow-sm border-warning">
                 <div class="card-body">
-                    <h3 class="mb-3">⚠️ Verify Recipient Identity</h3>
+                    <h3 class="mb-3">Check the recipient's ID</h3>
 
                     <div class="alert alert-info">
                         <strong>Found a pending OMT transfer.</strong> Verify the recipient's
@@ -68,15 +68,15 @@
                         </div>
 
                         <div class="alert alert-warning small">
-                            <strong>⚠️ Before confirming:</strong> Make sure the recipient's name and ID
+                            <strong>Before confirming:</strong> Make sure the recipient's name and ID
                             match the details above. Once confirmed, the cash is released and cannot
                             be reversed.
                         </div>
 
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center">
                             <a asp-action="CashOut" class="btn btn-outline-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-success btn-lg">
-                                ✓ Confirm & Release Cash
+                            <button type="submit" class="btn btn-success">
+                                Confirm and hand over cash
                             </button>
                         </div>
                     </form>

@@ -1,67 +1,52 @@
 ﻿@using KerzelPay.Constants
 @{
-    ViewData["Title"] = "Send Money Anywhere — Kerzel Pay";
-    var currencies = ViewBag.Currencies as IEnumerable<KerzelPay.Models.Currency>;
+    ViewData["Title"] = "Send money to an account or a phone number";
+    var currencies = (ViewBag.Currencies as IEnumerable<KerzelPay.Models.Currency> ?? []).ToList();
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var canApply = !User.IsInRole(Roles.Agent) && !User.IsInRole(Roles.Admin);
 }
 
-@* ============================================
-   HERO SECTION
-   ============================================ *@
 <section class="kp-hero">
     <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-6">
-                <span class="kp-eyebrow">💸 Built in Lebanon · For the world</span>
-                <h1 class="kp-hero-title">
-                    Send money <span class="kp-gradient-text">anywhere</span>.<br />
-                    Pay <span class="kp-gradient-text">no surprises</span>.
-                </h1>
+                <h1 class="kp-hero-title">Send money to an account or a phone number</h1>
                 <p class="kp-hero-subtitle">
-                    Fast, transparent transfers across borders with live exchange rates,
-                    flat fees, and instant tracking. Powered by ECB rates.
+                    Keep accounts in several currencies. Send to another Kerzel Pay account,
+                    or to someone who collects the cash from an agent.
                 </p>
 
                 <div class="kp-hero-ctas">
-                    @if (!User.Identity?.IsAuthenticated ?? true)
+                    @if (!signedIn)
                     {
-                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">
-                            Get started free
-                        </a>
-                        <a asp-controller="Home" asp-action="Calculator" class="btn btn-outline-primary btn-lg">
-                            Try the calculator
-                        </a>
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">Create an account</a>
+                        <a asp-controller="Home" asp-action="Calculator" class="btn btn-outline-primary btn-lg">Open the calculator</a>
                     }
                     else if (User.IsInRole(Roles.User))
                     {
-                        <a asp-controller="Transfer" asp-action="Create" class="btn btn-primary btn-lg">
-                            Send money →
-                        </a>
-                        <a asp-controller="Account" asp-action="Index" class="btn btn-outline-primary btn-lg">
-                            My accounts
-                        </a>
+                        <a asp-controller="Transfer" asp-action="Create" class="btn btn-primary btn-lg">Send money</a>
+                        <a asp-controller="Account" asp-action="Index" class="btn btn-outline-primary btn-lg">My accounts</a>
                     }
                     else if (User.IsInRole(Roles.Admin))
                     {
-                        <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-primary btn-lg">
-                            Open the admin dashboard
-                        </a>
+                        <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-primary btn-lg">Open the admin dashboard</a>
                     }
                 </div>
 
-                <div class="kp-hero-meta">
-                    <div class="kp-hero-meta-item">
-                        <strong>2 mins</strong>
-                        <span>to register</span>
+                <dl class="kp-hero-meta">
+                    <div>
+                        <dt>Fee</dt>
+                        <dd>@(((decimal)ViewBag.FeePercent).ToString("0.##"))% of the amount</dd>
                     </div>
-                    <div class="kp-hero-meta-item">
-                        <strong>1% fee</strong>
-                        <span>flat &amp; visible</span>
+                    <div>
+                        <dt>Currencies</dt>
+                        <dd>@string.Join(", ", currencies.Select(c => c.Code))</dd>
                     </div>
-                    <div class="kp-hero-meta-item">
-                        <strong>4 currencies</strong>
-                        <span>and growing</span>
+                    <div>
+                        <dt>Cash pickup</dt>
+                        <dd>At approved agents</dd>
                     </div>
-                </div>
+                </dl>
             </div>
 
             <div class="col-lg-6 d-none d-lg-block">
@@ -94,69 +79,52 @@
     </div>
 </section>
 
-@* ============================================
-   FEATURES SECTION
-   ============================================ *@
 <section class="kp-section">
     <div class="container">
-        <div class="text-center mb-5">
-            <span class="kp-eyebrow">Why Kerzel Pay</span>
-            <h2 class="kp-section-title">Everything you need. Nothing you don't.</h2>
-        </div>
-
+        <h2 class="kp-section-title">How sending works</h2>
         <div class="row g-4">
             <div class="col-md-6 col-lg-3">
                 <div class="kp-feature">
-                    <div class="kp-feature-icon" style="background: linear-gradient(135deg, #0066FF, #00D4AA);">⚡</div>
-                    <h5>Instant transfers</h5>
-                    <p>Account-to-account in seconds. Mobile (OMT) for cash pickup anywhere.</p>
+                    <h3>Send to an account</h3>
+                    <p>Enter the account number. The money arrives right away, converted to that account's currency.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="kp-feature">
-                    <div class="kp-feature-icon" style="background: linear-gradient(135deg, #00C896, #00D4AA);">🌍</div>
-                    <h5>Live ECB rates</h5>
-                    <p>Real exchange rates from the European Central Bank. No hidden markup.</p>
+                    <h3>Send to a phone number</h3>
+                    <p>The recipient collects the cash from an agent, with the tracking number and an ID.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="kp-feature">
-                    <div class="kp-feature-icon" style="background: linear-gradient(135deg, #FFB020, #FF8C42);">🛡️</div>
-                    <h5>Bank-grade safety</h5>
-                    <p>Atomic transactions, role-based access, encrypted passwords.</p>
+                    <h3>Check the cost first</h3>
+                    <p>The calculator shows the exchange rate, the fee and what the recipient gets.</p>
                 </div>
             </div>
             <div class="col-md-6 col-lg-3">
                 <div class="kp-feature">
-                    <div class="kp-feature-icon" style="background: linear-gradient(135deg, #FF4757, #C44569);">🏪</div>
-                    <h5>200+ agents nearby</h5>
-                    <p>Cash-in and cash-out at any Kerzel Pay partner store across Lebanon.</p>
+                    <h3>Follow the transfer</h3>
+                    <p>Every transfer has a tracking number. Anyone who has it can look up the status.</p>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-@* ============================================
-   CURRENCIES STRIP
-   ============================================ *@
-@if (currencies != null && currencies.Any())
+@if (currencies.Any(c => c.Code != "USD"))
 {
-    <section class="kp-section kp-section-alt">
+    <section class="kp-section">
         <div class="container">
-            <div class="text-center mb-4">
-                <span class="kp-eyebrow">Supported currencies</span>
-                <h3 class="kp-section-title">Convert across @currencies.Count() global currencies</h3>
-            </div>
+            <h2 class="kp-section-title">Exchange rates for 1 US dollar</h2>
             <div class="kp-currency-grid">
-                @foreach (var c in currencies)
+                @foreach (var c in currencies.Where(c => c.Code != "USD"))
                 {
                     <div class="kp-currency-pill">
-                        <span class="kp-currency-symbol">@c.Symbol</span>
                         <div>
                             <strong>@c.Code</strong>
                             <small>@c.Name</small>
                         </div>
+                        <span class="kp-currency-rate">@c.ExchangeRateToUsd.ToString(c.ExchangeRateToUsd >= 100 ? "N0" : "N4")</span>
                     </div>
                 }
             </div>
@@ -164,36 +132,28 @@
     </section>
 }
 
-@* ============================================
-   AGENT CTA
-   ============================================ *@
-<section class="kp-section">
-    <div class="container">
-        <div class="kp-cta-card">
-            <div class="kp-cta-bg"></div>
-            <div class="row align-items-center">
-                <div class="col-md-8">
-                    <span class="kp-eyebrow text-white" style="opacity: 0.9;">For business owners</span>
-                    <h2 class="text-white mb-2">Become a Kerzel Pay agent</h2>
-                    <p class="text-white mb-0" style="opacity: 0.85;">
-                        Earn commissions on every transaction. Manage cash-in and cash-out from your store.
-                    </p>
-                </div>
-                <div class="col-md-4 text-md-end mt-4 mt-md-0">
-                    @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.User))
-                    {
-                        <a asp-controller="Agent" asp-action="Apply" class="btn btn-light btn-lg">
-                            Apply now →
-                        </a>
-                    }
-                    else if (!(User.Identity?.IsAuthenticated ?? false))
-                    {
-                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light btn-lg">
-                            Register &amp; apply →
-                        </a>
-                    }
+@if (canApply)
+{
+    <section class="kp-section">
+        <div class="container">
+            <div class="kp-cta-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="mb-2">Become a Kerzel Pay agent</h2>
+                        <p class="mb-0">Take cash deposits and pay out transfers from your store, and earn a commission on each one.</p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                        @if (signedIn)
+                        {
+                            <a asp-controller="Agent" asp-action="Apply" class="btn btn-light btn-lg">Apply as an agent</a>
+                        }
+                        else
+                        {
+                            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light btn-lg">Register to apply</a>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+}

@@ -72,7 +72,7 @@ namespace KerzelPay.Controllers
 
             await _reviewRepo.AddAsync(review);
 
-            TempData["Success"] = "Thank you for your feedback! ⭐";
+            TempData["Success"] = "Thanks. Your review is posted.";
             return RedirectToAction(nameof(Index));
         }
 

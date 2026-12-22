@@ -107,7 +107,7 @@ namespace KerzelPay.Controllers
             _db.Notifications.Add(new Notification
             {
                 UserId = agent.UserId,
-                Title = "Agent application approved 🎉",
+                Title = "Agent application approved",
                 Message = "You can now access the Agent Dashboard."
             });
             agent.IsResubmission = false;
@@ -178,7 +178,7 @@ namespace KerzelPay.Controllers
             _db.Notifications.Add(new Notification
             {
                 UserId = agent.UserId,
-                Title = "Agent account reactivated ✅",
+                Title = "Agent account reactivated",
                 Message = "Your suspension has been lifted. You can access the Agent Dashboard again."
             });
 
@@ -435,7 +435,7 @@ namespace KerzelPay.Controllers
             if (!await _userManager.IsInRoleAsync(user, role))
             {
                 await _userManager.AddToRoleAsync(user, role);
-                TempData["Success"] = $"{user.Email} → {role} role added.";
+                TempData["Success"] = $"{role} role added to {user.Email}.";
             }
             else
             {
@@ -490,7 +490,7 @@ namespace KerzelPay.Controllers
                     }
                 }
 
-                TempData["Success"] = $"{user.Email} → {role} role removed.";
+                TempData["Success"] = $"{role} role removed from {user.Email}.";
             }
             else
             {
@@ -637,7 +637,7 @@ namespace KerzelPay.Controllers
                 }
 
                 await tx.CommitAsync();
-                TempData["Success"] = $"Account {email} deleted successfully.";
+                TempData["Success"] = $"{email} deleted.";
                 return RedirectToAction(nameof(Users));
             }
             catch (Exception ex)

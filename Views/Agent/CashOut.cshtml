@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "Cash-Out Lookup";
+    ViewData["Title"] = "Cash out";
 }
 
 <div class="container mt-4">
@@ -7,10 +7,10 @@
         <div class="col-md-7">
             <div class="card shadow-sm">
                 <div class="card-body">
-                    <h3 class="mb-3">💸 Cash-Out (OMT Pickup)</h3>
+                    <h3 class="mb-3">Cash out</h3>
                     <p class="text-muted mb-4">
-                        Customer is here to collect cash from an OMT transfer.
-                        Enter the tracking number to look it up.
+                        The customer is collecting money sent to their phone number.
+                        Enter the tracking number to find the transfer.
                     </p>
 
                     <form asp-action="CashOutLookup" method="get">
@@ -19,14 +19,14 @@
                             <input type="text" name="tracking" class="form-control form-control-lg"
                                    placeholder="TRX-YYYYMMDD-XXXXXX" required />
                             <small class="form-text text-muted">
-                                Ask the customer for the tracking number sent to them via SMS/email.
+                                Ask the customer for it. The sender has it on their receipt.
                             </small>
                         </div>
 
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center">
                             <a asp-action="Dashboard" class="btn btn-outline-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-primary btn-lg">
-                                🔍 Look Up Transfer
+                            <button type="submit" class="btn btn-primary">
+                                Find transfer
                             </button>
                         </div>
                     </form>
@@ -34,7 +34,7 @@
                     <hr class="my-4" />
 
                     <a asp-action="PendingPickups" class="btn btn-outline-secondary btn-sm">
-                        📋 See all pending pickups
+                        See all pending pickups
                     </a>
                 </div>
             </div>

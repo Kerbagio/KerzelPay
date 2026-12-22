@@ -68,7 +68,7 @@ namespace KerzelPay.Controllers
             foreach (var n in unread) n.IsRead = true;
 
             await _db.SaveChangesAsync();
-            TempData["Success"] = $"Marked {unread.Count} notifications as read.";
+            TempData["Success"] = $"Marked {unread.Count} notification{(unread.Count == 1 ? "" : "s")} as read.";
 
             return RedirectToAction(nameof(Index));
         }

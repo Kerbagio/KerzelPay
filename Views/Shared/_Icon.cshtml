@@ -1,0 +1,24 @@
+@model string
+@* Line icons from Lucide 0.462.0 (https://lucide.dev), ISC License: see wwwroot/lib/lucide/LICENSE *@
+<svg class="kp-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch (Model)
+    {
+        case "sun":
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            break;
+        case "moon":
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            break;
+        case "bell":
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            break;
+        case "chat":
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+            break;
+        case "swap":
+            <path d="m3 16 4 4 4-4M7 20V4m14 4-4-4-4 4m4-4v16" />
+            break;
+    }
+</svg>

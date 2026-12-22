@@ -151,7 +151,7 @@ namespace KerzelPay.Controllers
                 return View(vm);
             }
 
-            TempData["Success"] = $"Transfer completed! Tracking: {result.Transfer!.TrackingNumber}";
+            TempData["Success"] = $"Transfer sent. Tracking number: {result.Transfer!.TrackingNumber}";
             return RedirectToAction(nameof(Receipt), new { id = result.Transfer.Id });
         }
 
@@ -213,7 +213,7 @@ namespace KerzelPay.Controllers
                 accounts.Select(a => new
                 {
                     a.Id,
-                    Label = $"{a.SerialNumber} — {a.Currency.Symbol}{a.Balance:N2} {a.Currency.Code}"
+                    Label = $"{a.SerialNumber}, {a.Currency.Symbol}{a.Balance:N2} {a.Currency.Code}"
                 }),
                 "Id",
                 "Label");
@@ -227,7 +227,7 @@ namespace KerzelPay.Controllers
                 beneficiaries.Select(b => new
                 {
                     b.Id,
-                    Label = $"{b.FullName} — " +
+                    Label = $"{b.FullName}, " +
                             (b.AccountSerialNumber ?? b.MobileNumber)
                 }),
                 "Id",

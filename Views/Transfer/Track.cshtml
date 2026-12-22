@@ -1,6 +1,6 @@
 ﻿@model KerzelPay.Models.Transfer?
 @{
-    ViewData["Title"] = "Track Transfer";
+    ViewData["Title"] = "Track a transfer";
 }
 
 <div class="container mt-4">
@@ -8,7 +8,7 @@
         <div class="col-md-7">
             <div class="card shadow-sm">
                 <div class="card-body">
-                    <h3 class="mb-4">🔍 Track a Transfer</h3>
+                    <h3 class="mb-4">Track a transfer</h3>
 
                     <form asp-action="Track" method="get" class="mb-4">
                         <div class="input-group">
@@ -28,20 +28,20 @@
                     @if (Model != null)
                     {
                         <hr />
-                        <h5>Transfer Found</h5>
+                        <h5>Transfer found</h5>
                         <dl class="row mb-0">
-                            <dt class="col-sm-4">Tracking</dt>
+                            <dt class="col-sm-4">Tracking number</dt>
                             <dd class="col-sm-8"><code>@Model.TrackingNumber</code></dd>
 
                             <dt class="col-sm-4">Type</dt>
-                            <dd class="col-sm-8">@Model.Type</dd>
+                            <dd class="col-sm-8">@Model.Type.Label()</dd>
 
                             <dt class="col-sm-4">Amount</dt>
                             <dd class="col-sm-8">@Model.SourceCurrencyCode @Model.Amount.ToString("N2")</dd>
 
                             <dt class="col-sm-4">Status</dt>
                             <dd class="col-sm-8">
-                                <span class="badge bg-success">@Model.Status</span>
+                                <span class="badge @Model.Status.BadgeClass()">@Model.Status</span>
                             </dd>
 
                             <dt class="col-sm-4">Date</dt>

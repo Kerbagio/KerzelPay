@@ -1,12 +1,12 @@
 ﻿@model IEnumerable<KerzelPay.Models.Review>
 @{
-    ViewData["Title"] = "My Reviews";
+    ViewData["Title"] = "My reviews";
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>⭐ My Reviews</h2>
-        <a asp-action="Create" class="btn btn-primary">+ New Review</a>
+        <h2>My reviews</h2>
+        <a asp-action="Create" class="btn btn-primary">Write a review</a>
     </div>
 
     @if (!Model.Any())
@@ -22,13 +22,13 @@
         {
             <div class="card shadow-sm mb-3">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
                         <div>
                             @for (int i = 1; i <= 5; i++)
                             {
-                                <span style="color: @(i <= review.Rating ? "#ffc107" : "#ddd"); font-size: 1.2em;">★</span>
+                                <span style="color: @(i <= review.Rating ? "#ffc107" : "var(--kp-star-empty)"); font-size: 1.2em;">★</span>
                             }
-                            <span class="text-muted ms-2">— @review.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</span>
+                            <span class="text-muted ms-2">@review.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</span>
                         </div>
                         <form asp-action="Delete" asp-route-id="@review.Id" method="post"
                               onsubmit="return confirm('Delete this review?')">

@@ -6,8 +6,7 @@
 }
 
 <div class="kp-auth-card">
-    <h1 class="kp-auth-title">Join Kerzel Pay 🚀</h1>
-    <p class="kp-auth-subtitle">Create your account in under 2 minutes. No credit card needed.</p>
+    <h1 class="kp-auth-title">Create your account</h1>
 
     <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"
@@ -88,7 +87,7 @@
     }
 
     <p class="text-center mt-4 mb-0 small">
-        Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in →</a>
+        Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a>
     </p>
 </div>
 

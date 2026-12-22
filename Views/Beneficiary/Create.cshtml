@@ -1,6 +1,6 @@
 ﻿@model KerzelPay.ViewModels.BeneficiaryViewModel
 @{
-    ViewData["Title"] = "Add Beneficiary";
+    ViewData["Title"] = "Add a beneficiary";
 }
 
 <div class="container mt-4">
@@ -20,8 +20,8 @@
                         </div>
 
                         <div class="alert alert-secondary small">
-                            💡 Add the recipient by their <strong>Kerzel Pay account number</strong>
-                            OR their <strong>mobile number</strong> (OMT-style). You only need one.
+                            Add the recipient by their <strong>Kerzel Pay account number</strong>
+                            or their <strong>mobile number</strong>, for cash pickup. You only need one.
                         </div>
 
                         <div class="mb-3">
@@ -31,7 +31,7 @@
                             <span asp-validation-for="AccountSerialNumber" class="text-danger"></span>
                         </div>
 
-                        <div class="text-center mb-3"><small class="text-muted">— OR —</small></div>
+                        <div class="text-center mb-3"><small class="text-muted">or</small></div>
 
                         <div class="mb-3">
                             <label asp-for="MobileNumber" class="form-label"></label>
@@ -39,7 +39,7 @@
                             <span asp-validation-for="MobileNumber" class="text-danger"></span>
                         </div>
 
-                        <div class="d-flex justify-content-between">
+                        <div class="d-flex justify-content-between align-items-center">
                             <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
                             <button type="submit" class="btn btn-primary">Add beneficiary</button>
                         </div>

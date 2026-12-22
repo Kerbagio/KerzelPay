@@ -1,6 +1,6 @@
 ﻿@model KerzelPay.Models.Transfer
 @{
-    ViewData["Title"] = "Top Up Successful";
+    ViewData["Title"] = "Top-up complete";
 }
 
 <div class="container mt-4">
@@ -8,8 +8,7 @@
         <div class="col-md-6">
             <div class="card shadow-sm border-success">
                 <div class="card-body text-center">
-                    <div class="display-1 text-success mb-3">✓</div>
-                    <h3 class="mb-3">Top Up Successful!</h3>
+                    <h3 class="mb-3">Top-up complete</h3>
                     <p class="lead">
                         @Model.DestinationCurrencyCode @Model.Amount.ToString("N2")
                         has been added to your account.

@@ -1,6 +1,6 @@
 ﻿@model KerzelPay.ViewModels.TransferViewModel
 @{
-    ViewData["Title"] = "Send Money";
+    ViewData["Title"] = "Send money";
     // The controller sends ready-made lists, labelled with the balance or the contact details.
     var accounts = ViewBag.Accounts as SelectList ?? new SelectList(Array.Empty<object>());
     var beneficiaries = ViewBag.Beneficiaries as SelectList ?? new SelectList(Array.Empty<object>());
@@ -11,8 +11,7 @@
     <div class="row justify-content-center">
         <div class="col-lg-8">
             <div class="mb-4">
-                <span class="kp-eyebrow">Quick &amp; safe</span>
-                <h2 class="mb-1">Send Money</h2>
+                <h2 class="mb-1">Send money</h2>
                 <p class="text-muted mb-0">Transfer to any Kerzel Pay account or to a mobile number for cash pickup.</p>
             </div>
 
@@ -31,14 +30,14 @@
                         @if (accounts.Any())
                         {
                             <select asp-for="SourceAccountId" class="form-select form-select-lg" asp-items="accounts">
-                                <option value="">— Pick an account —</option>
+                                <option value="">Choose an account</option>
                             </select>
                         }
                         else
                         {
                             <p class="text-muted small mb-0">
                                 You need an account before you can send money.
-                                <a asp-controller="Account" asp-action="Create">Open one →</a>
+                                <a asp-controller="Account" asp-action="Create">Open one</a>
                             </p>
                         }
                         <span asp-validation-for="SourceAccountId" class="text-danger small"></span>
@@ -48,23 +47,23 @@
                 <div class="kp-step-card">
                     <div class="kp-step-header">
                         <span class="kp-step-num">2</span>
-                        <h5>Who's it going to?</h5>
+                        <h5>Who is it for?</h5>
                     </div>
                     <div class="kp-step-body">
                         <div class="kp-mode-tabs">
                             <input type="radio" asp-for="Mode" value="Beneficiary" id="modeBen" />
                             <label for="modeBen" class="kp-mode-tab">
-                                <span>👥</span><strong>Saved beneficiary</strong>
+                                <strong>Saved beneficiary</strong>
                             </label>
 
                             <input type="radio" asp-for="Mode" value="DirectAccount" id="modeAcc" />
                             <label for="modeAcc" class="kp-mode-tab">
-                                <span>💳</span><strong>Account number</strong>
+                                <strong>Account number</strong>
                             </label>
 
                             <input type="radio" asp-for="Mode" value="DirectMobile" id="modeMob" />
                             <label for="modeMob" class="kp-mode-tab">
-                                <span>📱</span><strong>Mobile (OMT)</strong>
+                                <strong>Phone number</strong>
                             </label>
                         </div>
 
@@ -74,13 +73,13 @@
                             {
                                 <p class="text-muted small mb-2">
                                     You have no saved beneficiaries.
-                                    <a asp-controller="Beneficiary" asp-action="Create">Add one →</a>
+                                    <a asp-controller="Beneficiary" asp-action="Create">Add one</a>
                                 </p>
                             }
                             else
                             {
                                 <select asp-for="BeneficiaryId" class="form-select" asp-items="beneficiaries">
-                                    <option value="">— Choose beneficiary —</option>
+                                    <option value="">Choose a beneficiary</option>
                                 </select>
                             }
                             <span asp-validation-for="BeneficiaryId" class="text-danger small"></span>
@@ -106,7 +105,7 @@
                                 </div>
                             </div>
                             <p class="small text-muted mt-2 mb-0">
-                                💡 Recipient picks up cash at any approved Kerzel Pay agent.
+                                They collect the cash from any approved agent, with the tracking number and an ID.
                             </p>
                         </div>
                     </div>
@@ -120,7 +119,7 @@
                     <div class="kp-step-body">
                         <div class="row g-2">
                             <div class="col-md-8">
-                                <input asp-for="Amount" type="number" step="0.01" class="form-control form-control-lg"
+                                <input asp-for="Amount" type="number" value="@(Model.Amount > 0 ? Model.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" step="0.01" class="form-control form-control-lg"
                                        placeholder="100.00" />
                                 <span asp-validation-for="Amount" class="text-danger small"></span>
                             </div>
@@ -131,9 +130,9 @@
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-between mt-4">
-                    <a asp-controller="Account" asp-action="Index" class="btn btn-outline-secondary btn-lg">← Cancel</a>
-                    <button type="submit" class="btn btn-primary btn-lg">Send transfer →</button>
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a asp-controller="Account" asp-action="Index" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg">Send money</button>
                 </div>
             </form>
         </div>

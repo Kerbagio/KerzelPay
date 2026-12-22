@@ -87,7 +87,7 @@ namespace KerzelPay.Controllers
 
             await _accountRepo.AddAsync(account);
 
-            TempData["Success"] = $"Account {account.SerialNumber} created successfully!";
+            TempData["Success"] = $"Account {account.SerialNumber} is open.";
             return RedirectToAction(nameof(Index));
         }
 
