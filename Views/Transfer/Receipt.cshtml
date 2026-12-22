@@ -102,9 +102,24 @@
             background: white !important;
         }
 
+        /* Paper is white, so print in the light colours even in dark mode */
         .kp-receipt {
+            --kp-surface: #FFFFFF;
+            --kp-text: #1A2332;
+            --kp-text-muted: #5B6879;
+            --kp-border: #CCCCCC;
+            --kp-primary-ink: #0052CC;
+            --kp-success-soft: #E1F4EC;
+            --kp-success-ink: #0A6B4A;
+            --kp-warning-soft: #FFF0D1;
+            --kp-warning-ink: #7A4B00;
+            color: #1A2332;
             box-shadow: none !important;
             border: 1px solid #ccc !important;
         }
+
+            .kp-receipt::before, .kp-receipt::after {
+                display: none;
+            }
     }
 </style>

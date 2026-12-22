@@ -16,7 +16,7 @@
                         <dd class="col-sm-8"><code>@Model.SerialNumber</code></dd>
 
                         <dt class="col-sm-4">Currency</dt>
-                        <dd class="col-sm-8">@Model.Currency.Code — @Model.Currency.Name</dd>
+                        <dd class="col-sm-8">@Model.Currency.Name (@Model.Currency.Code)</dd>
 
                         <dt class="col-sm-4">Balance</dt>
                         <dd class="col-sm-8">
@@ -28,7 +28,7 @@
                     </dl>
 
                     <hr />
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
                         <a asp-action="Index" class="btn btn-outline-secondary">Back to accounts</a>
                         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
                     </div>

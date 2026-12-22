@@ -7,7 +7,7 @@
 }
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Transfers</h2>
         <div>
             <a asp-action="ExportTransfers" class="btn btn-sm btn-primary">Export CSV</a>
@@ -46,7 +46,7 @@
         <div class="table-responsive">
             <table class="table mb-0">
                 <thead class="table-light">
-                    <tr><th>Date</th><th>Tracking</th><th>Type</th><th>From and to</th><th>Amount</th><th>Status</th></tr>
+                    <tr><th>Date</th><th>Tracking number</th><th>Type</th><th>From and to</th><th>Amount</th><th>Status</th></tr>
                 </thead>
                 <tbody>
                     @foreach (var t in Model)

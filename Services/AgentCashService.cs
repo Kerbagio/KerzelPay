@@ -67,7 +67,7 @@ namespace KerzelPay.Services
                     SourceCurrencyCode = account.Currency.Code,
                     DestinationCurrencyCode = account.Currency.Code,
                     AgentId = agent.Id,
-                    Note = $"Cash-in via agent {agent.StoreName}" + (note != null ? $" — {note}" : ""),
+                    Note = $"Cash-in via agent {agent.StoreName}" + (note != null ? $": {note}" : ""),
                     CreatedAt = DateTime.UtcNow,
                     CompletedAt = DateTime.UtcNow
                 };

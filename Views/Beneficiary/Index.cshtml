@@ -46,8 +46,8 @@
                         <tr>
                             <th>Name</th>
                             <th>Type</th>
-                            <th>Identifier</th>
-                            <th>Added</th>
+                            <th>Account or phone</th>
+                            <th class="d-none d-md-table-cell">Added</th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
@@ -63,7 +63,7 @@
                                     }
                                     else
                                     {
-                                        <span class="badge bg-success">Mobile (OMT)</span>
+                                        <span class="badge bg-success">Phone number</span>
                                     }
                                 </td>
                                 <td>
@@ -76,7 +76,7 @@
                                         @b.MobileNumber
                                     }
                                 </td>
-                                <td><small class="text-muted">@b.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small></td>
+                                <td class="d-none d-md-table-cell"><small class="text-muted">@b.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small></td>
                                 <td class="text-end">
                                     <a asp-action="Edit" asp-route-id="@b.Id"
                                        class="btn btn-sm btn-outline-secondary">Edit</a>

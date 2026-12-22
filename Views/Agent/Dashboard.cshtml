@@ -62,7 +62,7 @@
                 <thead class="table-light">
                     <tr>
                         <th>Date</th>
-                        <th>Tracking number</th>
+                        <th class="d-none d-md-table-cell">Tracking number</th>
                         <th>Type</th>
                         <th>Amount</th>
                     </tr>
@@ -72,8 +72,8 @@
                     {
                         <tr>
                             <td><small>@t.CreatedAt.ToBeirut().ToString("dd MMM HH:mm")</small></td>
-                            <td><code>@t.TrackingNumber</code></td>
-                            <td>@t.Type.Label()</td>
+                            <td class="d-none d-md-table-cell"><code>@t.TrackingNumber</code></td>
+                            <td class="text-wrap">@t.Type.Label()</td>
                             <td>@t.SourceCurrencyCode @t.Amount.ToString("N2")</td>
                         </tr>
                     }

@@ -33,7 +33,7 @@ namespace KerzelPay.Services
             var body = $@"
                 <h2 style='color:{BrandColor}; margin-top:0;'>Transfer sent</h2>
                 <p>Hi,</p>
-                <p>Your transfer has been completed successfully.</p>
+                <p>Here are the details of your transfer.</p>
 
                 <table style='width:100%; border-collapse:collapse; margin:20px 0;'>
                     <tr><td style='padding:8px 0; color:#6c757d;'>Amount</td>
@@ -50,7 +50,7 @@ namespace KerzelPay.Services
 
                 <p style='color:#6c757d; font-size:14px;'>You can track this transfer anytime using the tracking number above.</p>";
 
-            return Wrapper("Transfer Sent — Kerzel Pay", body);
+            return Wrapper("Transfer sent", body);
         }
 
         public static string TransferReceived(Transfer transfer, string senderLabel)
@@ -58,7 +58,7 @@ namespace KerzelPay.Services
             var body = $@"
                 <h2 style='color:{AccentColor}; margin-top:0;'>You received money</h2>
                 <p>Hi,</p>
-                <p>You have received a new transfer.</p>
+                <p>The money is in your account.</p>
 
                 <div style='background:#d1e7dd; color:#0f5132; padding:16px; border-radius:6px; text-align:center; margin:20px 0;'>
                     <div style='font-size:28px; font-weight:bold;'>{transfer.DestinationCurrencyCode} {transfer.ConvertedAmount:N2}</div>
@@ -73,7 +73,7 @@ namespace KerzelPay.Services
                         <td style='padding:8px 0; text-align:right;'>{transfer.CompletedAt?.ToBeirut():dd MMM yyyy HH:mm}</td></tr>
                 </table>";
 
-            return Wrapper("Money Received — Kerzel Pay", body);
+            return Wrapper("Money received", body);
         }
 
         public static string TopUpSuccess(Transfer transfer)
@@ -81,7 +81,7 @@ namespace KerzelPay.Services
             var body = $@"
                 <h2 style='color:{AccentColor}; margin-top:0;'>Top-up complete</h2>
                 <p>Hi,</p>
-                <p>Your account has been topped up successfully.</p>
+                <p>The money is in your account.</p>
 
                 <div style='background:#d1e7dd; color:#0f5132; padding:16px; border-radius:6px; text-align:center; margin:20px 0;'>
                     <div style='font-size:28px; font-weight:bold;'>+{transfer.SourceCurrencyCode} {transfer.Amount:N2}</div>
@@ -90,7 +90,7 @@ namespace KerzelPay.Services
                 <p><strong>Tracking number:</strong> <code>{transfer.TrackingNumber}</code></p>
                 <p><strong>Date:</strong> {transfer.CompletedAt?.ToBeirut():dd MMM yyyy HH:mm}</p>";
 
-            return Wrapper("Top-Up Successful — Kerzel Pay", body);
+            return Wrapper("Top-up complete", body);
         }
 
         public static string Welcome(string firstName)

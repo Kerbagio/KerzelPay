@@ -102,7 +102,7 @@ namespace KerzelPay.Controllers
             });
             await _db.SaveChangesAsync();
 
-            TempData["Success"] = "Application submitted! Admin will review it shortly.";
+            TempData["Success"] = "Application sent. An admin will review it.";
             return RedirectToAction(nameof(Status));
         }
 
@@ -190,7 +190,7 @@ namespace KerzelPay.Controllers
                 return View(vm);
             }
 
-            TempData["Success"] = $"Cash-in completed! Tracking: {result.Transfer!.TrackingNumber}. " +
+            TempData["Success"] = $"Cash-in done. Tracking number: {result.Transfer!.TrackingNumber}. " +
                                   $"Your commission: {result.Transfer.SourceCurrencyCode} {result.Commission:N2}";
             return RedirectToAction(nameof(Dashboard));
         }
@@ -273,8 +273,8 @@ namespace KerzelPay.Controllers
                 return View("CashOutConfirm", vm);
             }
 
-            TempData["Success"] = $"Cash-out completed! Tracking: {result.Transfer!.TrackingNumber}. " +
-                                  $"Your commission: {result.Transfer.SourceCurrencyCode} {result.Commission:N2}. Please hand over the cash.";
+            TempData["Success"] = $"Cash-out done. Hand over the cash. Tracking number: {result.Transfer!.TrackingNumber}. " +
+                                  $"Your commission: {result.Transfer.SourceCurrencyCode} {result.Commission:N2}";
             return RedirectToAction(nameof(Dashboard));
         }
 
@@ -355,9 +355,9 @@ namespace KerzelPay.Controllers
             _db.Notifications.Add(new Notification
             {
                 UserId = agent.UserId,
-                Title = "Store details updated — pending review",
-                Message = "Your store information has been updated and is awaiting admin re-approval. " +
-                          "You won't be able to process cash operations until approved."
+                Title = "Store details sent for review",
+                Message = "An admin has to approve your changes. " +
+                          "Until then you can't take cash-ins or cash-outs."
             });
 
             await _db.SaveChangesAsync();

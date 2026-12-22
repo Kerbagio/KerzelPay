@@ -5,17 +5,17 @@
 }
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Agents</h2>
         <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">Back to dashboard</a>
     </div>
 
-    <div class="btn-group mb-3">
-        <a asp-action="Agents" class="btn btn-outline-secondary @(statusFilter == null ? "active" : "")">All</a>
-        <a asp-action="Agents" asp-route-status="Pending" class="btn btn-outline-warning @(statusFilter == "Pending" ? "active" : "")">Pending</a>
-        <a asp-action="Agents" asp-route-status="Approved" class="btn btn-outline-success @(statusFilter == "Approved" ? "active" : "")">Approved</a>
-        <a asp-action="Agents" asp-route-status="Rejected" class="btn btn-outline-danger @(statusFilter == "Rejected" ? "active" : "")">Rejected</a>
-        <a asp-action="Agents" asp-route-status="Suspended" class="btn btn-outline-dark @(statusFilter == "Suspended" ? "active" : "")">Suspended</a>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a asp-action="Agents" class="btn btn-sm @(statusFilter == null ? "btn-primary" : "btn-outline-secondary")">All</a>
+        <a asp-action="Agents" asp-route-status="Pending" class="btn btn-sm @(statusFilter == "Pending" ? "btn-primary" : "btn-outline-secondary")">Pending</a>
+        <a asp-action="Agents" asp-route-status="Approved" class="btn btn-sm @(statusFilter == "Approved" ? "btn-primary" : "btn-outline-secondary")">Approved</a>
+        <a asp-action="Agents" asp-route-status="Rejected" class="btn btn-sm @(statusFilter == "Rejected" ? "btn-primary" : "btn-outline-secondary")">Rejected</a>
+        <a asp-action="Agents" asp-route-status="Suspended" class="btn btn-sm @(statusFilter == "Suspended" ? "btn-primary" : "btn-outline-secondary")">Suspended</a>
     </div>
 
     <div class="card shadow-sm">

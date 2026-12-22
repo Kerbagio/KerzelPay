@@ -178,11 +178,11 @@ namespace KerzelPay.Controllers
             {
                 await _emailService.SendAsync(
                     user.Email,
-                    $"Top-up successful — {topUp.TrackingNumber}",
+                    $"Top-up complete: {topUp.TrackingNumber}",
                     EmailTemplates.TopUpSuccess(topUp));
             }
 
-            TempData["Success"] = $"Top-up successful! {currencyCode} {originalAmount:N2} added to your account.";
+            TempData["Success"] = $"{currencyCode} {originalAmount:N2} added to your account.";
             return View(topUp);
         }
 

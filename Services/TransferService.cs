@@ -243,7 +243,7 @@ namespace KerzelPay.Services
                     destinationAccount.SerialNumber);
                 await _emailService.SendAsync(
                     sender.Email,
-                    $"Transfer sent — {transfer.TrackingNumber}",
+                    $"Transfer sent: {transfer.TrackingNumber}",
                     html);
             }
 
@@ -254,7 +254,7 @@ namespace KerzelPay.Services
                     sourceAccount.SerialNumber);
                 await _emailService.SendAsync(
                     receiver.Email,
-                    $"You received money — {transfer.TrackingNumber}",
+                    $"You received money: {transfer.TrackingNumber}",
                     html);
             }
         }
@@ -269,7 +269,7 @@ namespace KerzelPay.Services
                 var html = EmailTemplates.TransferSent(transfer, recipientLabel);
                 await _emailService.SendAsync(
                     sender.Email,
-                    $"OMT transfer sent — {transfer.TrackingNumber}",
+                    $"Transfer sent for cash pickup: {transfer.TrackingNumber}",
                     html);
             }
         }

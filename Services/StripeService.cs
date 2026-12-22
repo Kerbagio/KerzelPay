@@ -28,7 +28,7 @@ namespace KerzelPay.Services
                             Currency = currencyCode.ToLower(),
                             ProductData = new SessionLineItemPriceDataProductDataOptions
                             {
-                                Name = "Kerzel Pay — Account Top Up",
+                                Name = "Kerzel Pay account top-up",
                                 Description = $"Top up your {currencyCode} account"
                             }
                         },

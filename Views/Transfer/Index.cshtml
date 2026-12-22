@@ -27,7 +27,7 @@
                         <tr>
                             <th>Date</th>
                             <th>Type</th>
-                            <th>Tracking number</th>
+                            <th class="d-none d-md-table-cell">Tracking number</th>
                             <th>Amount</th>
                             <th>Status</th>
                             <th></th>
@@ -44,8 +44,8 @@
                                     <small>@t.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</small><br />
                                     <small class="text-muted">@t.CreatedAt.ToBeirut().ToString("HH:mm")</small>
                                 </td>
-                                <td>@t.Type.Label()</td>
-                                <td><code class="small">@t.TrackingNumber</code></td>
+                                <td class="text-wrap">@t.Type.Label()</td>
+                                <td class="d-none d-md-table-cell"><code class="small">@t.TrackingNumber</code></td>
                                 <td>
                                     @if (isSender)
                                     {

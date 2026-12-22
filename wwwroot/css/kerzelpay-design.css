@@ -28,6 +28,7 @@
     --kp-danger-ink: #B3202E;
     --kp-primary-soft: #E5EEFF;
     --kp-primary-ink: #0052CC;
+    --kp-star-empty: #8793A3;
     /* Dark panels: agent banner, sign-in side */
     --kp-panel: #14213A;
     --kp-panel-muted: #C3CEDB;
@@ -152,6 +153,14 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .lead {
         color: var(--kp-link) !important;
         background: rgba(0, 102, 255, 0.08);
     }
+
+/* An agent has the most links: keep them on one line on a small laptop */
+@media (min-width: 1200px) and (max-width: 1399px) {
+    .navbar .nav-link {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+    }
+}
 
 .kp-icon {
     display: block;
@@ -415,6 +424,11 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .lead {
     color: var(--kp-text);
 }
 
+    .alert a:not(.btn) {
+        color: inherit;
+        text-decoration: underline;
+    }
+
 .alert-success {
     background: var(--kp-success-soft);
 }
@@ -464,6 +478,11 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .lead {
     .table-responsive td {
         white-space: nowrap;
     }
+
+    .table-responsive th, .table-responsive td {
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+    }
 }
 
 /* Bootstrap's light panels */
@@ -475,7 +494,7 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .lead {
 /* === Code / tracking numbers === */
 code {
     background: rgba(0, 102, 255, 0.08);
-    color: var(--kp-primary);
+    color: var(--kp-primary-ink);
     padding: 0.15em 0.4em;
     border-radius: var(--kp-radius-sm);
     font-size: 0.88em;
@@ -787,6 +806,24 @@ html {
     font-size: 1.6rem;
     font-weight: 800;
     line-height: 1.2;
+}
+
+.dropdown-header {
+    color: var(--kp-text-muted);
+}
+
+input::placeholder, textarea::placeholder {
+    color: var(--kp-text-muted);
+}
+
+/* The label of a field you can't edit */
+.form-floating > .form-control:disabled ~ label {
+    color: var(--kp-text-muted);
+}
+
+/* The map's layer buttons sit on a white panel, in dark mode too */
+.leaflet-control-layers {
+    color-scheme: light;
 }
 
 /* Charts fill a box of a fixed height */

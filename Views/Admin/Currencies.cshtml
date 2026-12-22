@@ -4,7 +4,7 @@
 }
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Currencies</h2>
         <a asp-action="Dashboard" class="btn btn-sm btn-outline-secondary">Back to dashboard</a>
     </div>
@@ -36,7 +36,7 @@
                         <td><strong>@c.Symbol @c.Code</strong></td>
                         <td>@c.Name</td>
                         <td>
-                            <input type="number" name="rate" value="@c.ExchangeRateToUsd"
+                            <input type="number" name="rate" value="@c.ExchangeRateToUsd.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture)"
                                    step="0.000001" min="0" class="form-control form-control-sm"
                                    style="width: 150px;" />
                         </td>

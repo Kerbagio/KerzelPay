@@ -22,11 +22,11 @@
         {
             <div class="card shadow-sm mb-3">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center">
                         <div>
                             @for (int i = 1; i <= 5; i++)
                             {
-                                <span style="color: @(i <= review.Rating ? "#ffc107" : "var(--kp-border)"); font-size: 1.2em;">★</span>
+                                <span style="color: @(i <= review.Rating ? "#ffc107" : "var(--kp-star-empty)"); font-size: 1.2em;">★</span>
                             }
                             <span class="text-muted ms-2">@review.CreatedAt.ToBeirut().ToString("dd MMM yyyy")</span>
                         </div>
