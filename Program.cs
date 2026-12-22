@@ -8,8 +8,13 @@ using Stripe;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Globalization;
 using System.Text;
 
+
+// Read and write numbers the same way on every server. With Lebanese regional settings, for example,
+// a fee typed as 1.5 was saved as 0.
+CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,6 +74,8 @@ builder.Services.AddScoped<KerzelPay.Services.StripeService>();
 builder.Services.AddScoped<KerzelPay.Services.CurrencyService>();
 builder.Services.AddScoped<KerzelPay.Services.TransferService>();
 builder.Services.AddScoped<KerzelPay.Services.AgentCashService>();
+builder.Services.AddScoped<KerzelPay.Services.TopUpService>();
+builder.Services.AddScoped<KerzelPay.Services.BeneficiaryService>();
 builder.Services.AddScoped<KerzelPay.Services.ChatbotService>();
 builder.Services.AddScoped<KerzelPay.Services.UserContextBuilder>();
 // HttpClient for the live currency-rates API (Frankfurter / ECB)
@@ -88,7 +95,11 @@ builder.Services.AddHttpClient("Gemini", client =>
 
 
 builder.Services.AddScoped<KerzelPay.Services.RateRefreshService>();
-builder.Services.AddScoped<KerzelPay.Services.IEmailService, KerzelPay.Services.SmtpEmailService>();
+// Emails are sent in the background, so a slow mail server never keeps a page waiting
+builder.Services.AddSingleton<KerzelPay.Services.SmtpEmailService>();
+builder.Services.AddSingleton<KerzelPay.Services.EmailQueue>();
+builder.Services.AddSingleton<KerzelPay.Services.IEmailService>(services => services.GetRequiredService<KerzelPay.Services.EmailQueue>());
+builder.Services.AddHostedService(services => services.GetRequiredService<KerzelPay.Services.EmailQueue>());
 builder.Services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, KerzelPay.Services.IdentityEmailSender>();
 
 builder.Services.AddScoped<KerzelPay.Services.JwtService>();
@@ -106,6 +117,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// Check the login and its roles on every request, so approving, suspending or removing someone works at once
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
+
 // ---- JWT Authentication (for the REST API) ----
 // Note: Identity already added cookie auth. We add JWT as an ADDITIONAL scheme.
 var authentication = builder.Services.AddAuthentication()
@@ -121,6 +135,15 @@ var authentication = builder.Services.AddAuthentication()
             ValidAudience = builder.Configuration["Jwt:Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+        };
+        options.Events = new JwtBearerEvents
+        {
+            // A token outlives a deleted login, so make sure the user still exists
+            OnTokenValidated = async context =>
+            {
+                var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+                if (await users.GetUserAsync(context.Principal!) == null) context.Fail("This login no longer exists.");
+            }
         };
     });
 
@@ -146,6 +169,11 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// Show a page instead of a blank screen when an address doesn't exist. The REST API answers with the code alone.
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api"),
+    pages => pages.UseStatusCodePagesWithReExecute("/Home/Error", "?code={0}"));
 
 // Swagger only in development (production should disable)
 if (app.Environment.IsDevelopment())

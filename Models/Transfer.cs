@@ -50,7 +50,8 @@ namespace KerzelPay.Models
         [Column(TypeName = "decimal(18,2)")]
         public decimal ConvertedAmount { get; set; }     // In destination currency
 
-        [Column(TypeName = "decimal(18,6)")]
+        // 12 decimals, because 1 Lebanese pound is about 0.000011 dollars
+        [Column(TypeName = "decimal(24,12)")]
         public decimal ExchangeRate { get; set; } = 1m;
 
         [Column(TypeName = "decimal(18,2)")]
@@ -71,5 +72,16 @@ namespace KerzelPay.Models
         // If processed by an agent (cash-in/out)
         public int? AgentId { get; set; }
         public Agent? Agent { get; set; }
+
+        // The ID the agent checked at a cash pickup. Kept for compliance and never shown to customers.
+        [MaxLength(50)]
+        public string? RecipientIdProof { get; set; }
+
+        // The card payment behind a top-up. Unique, so one payment is never added twice.
+        [MaxLength(255)]
+        public string? StripeSessionId { get; set; }
+
+        // The form it was sent with. Unique, so pressing the button twice doesn't send it twice.
+        public Guid? FormId { get; set; }
     }
 }

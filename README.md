@@ -84,6 +84,7 @@ choose **Manage User Secrets** and add its keys there. Never put them in a file 
 |------|--------------|
 | `Authentication:Google:ClientId`, `Authentication:Google:ClientSecret` | There is no Google button |
 | `Stripe:SecretKey` | Card top-ups are refused |
+| `Stripe:WebhookSecret` | A card payment is added only if the customer comes back to the site after paying |
 | `Email:FromEmail`, `Email:Username`, `Email:Password` | No emails are sent |
 | `Jwt:Key` (at least 32 characters), `Jwt:Issuer`, `Jwt:Audience` | Logging in to the REST API fails |
 
@@ -109,6 +110,10 @@ The demo passwords above are public, so they never work outside Development. Cho
 and give it to the server as an environment variable named `Seed__AdminPassword`. Never put it in a file in this repo.
 
 The admin account is created with that password the first time the app starts. Until it's set, nobody can log in as admin.
+
+For card top-ups, add a webhook in the Stripe dashboard that sends `checkout.session.completed` and
+`checkout.session.async_payment_succeeded` to `https://your-site/api/stripe/webhook`. Give its signing secret to the server as
+`Stripe__WebhookSecret`.
 
 ## Project Timeline
 Kickoff: 17/03/2026 — Presentation: last 2 sessions.

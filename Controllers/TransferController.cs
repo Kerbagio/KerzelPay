@@ -105,7 +105,8 @@ namespace KerzelPay.Controllers
                             beneficiary.AccountSerialNumber,
                             vm.Amount,
                             userId,
-                            vm.Note);
+                            vm.Note,
+                            vm.FormId);
                     }
                     else
                     {
@@ -115,7 +116,8 @@ namespace KerzelPay.Controllers
                             beneficiary.FullName,
                             vm.Amount,
                             userId,
-                            vm.Note);
+                            vm.Note,
+                            vm.FormId);
                     }
                     break;
 
@@ -125,7 +127,8 @@ namespace KerzelPay.Controllers
                         vm.DestinationSerial!,
                         vm.Amount,
                         userId,
-                        vm.Note);
+                        vm.Note,
+                        vm.FormId);
                     break;
 
                 case TransferMode.DirectMobile:
@@ -135,7 +138,8 @@ namespace KerzelPay.Controllers
                         vm.RecipientName!,
                         vm.Amount,
                         userId,
-                        vm.Note);
+                        vm.Note,
+                        vm.FormId);
                     break;
 
                 default:
@@ -151,7 +155,10 @@ namespace KerzelPay.Controllers
                 return View(vm);
             }
 
-            TempData["Success"] = $"Transfer sent. Tracking number: {result.Transfer!.TrackingNumber}";
+            TempData["Success"] = (result.AlreadySent
+                                      ? "This form was already sent, so nothing was sent again. "
+                                      : "Transfer sent. ") +
+                                  $"Tracking number: {result.Transfer!.TrackingNumber}";
             return RedirectToAction(nameof(Receipt), new { id = result.Transfer.Id });
         }
 
@@ -163,6 +170,7 @@ namespace KerzelPay.Controllers
             var transfer = await _db.Transfers
                 .Include(t => t.SourceAccount).ThenInclude(a => a!.Currency)
                 .Include(t => t.DestinationAccount).ThenInclude(a => a!.Currency)
+                .Include(t => t.Agent)
                 .FirstOrDefaultAsync(t => t.Id == id);
 
             if (transfer == null) return NotFound();

@@ -41,7 +41,6 @@ namespace KerzelPay.Services
                 Metadata = new Dictionary<string, string>
                 {
                     { "account_id", accountId.ToString() },
-                    { "original_amount", amount.ToString("F2") },
                     { "currency_code", currencyCode }
                 }
             };
@@ -54,6 +53,12 @@ namespace KerzelPay.Services
         {
             var service = new SessionService();
             return await service.GetAsync(sessionId);
+        }
+
+        /// <summary>The opposite of ToStripeAmount: 5000 cents is 50 dollars.</summary>
+        public static decimal FromStripeAmount(long stripeAmount, string currencyCode)
+        {
+            return stripeAmount / (decimal)ToStripeAmount(1m, currencyCode);
         }
 
         private static long ToStripeAmount(decimal amount, string currencyCode)

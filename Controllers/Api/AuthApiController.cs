@@ -38,7 +38,8 @@ namespace KerzelPay.Controllers.Api
             var user = await _userManager.FindByEmailAsync(req.Email);
             if (user == null) return Unauthorized(new { error = "Invalid credentials." });
 
-            var result = await _signInManager.CheckPasswordSignInAsync(user, req.Password, false);
+            var result = await _signInManager.CheckPasswordSignInAsync(user, req.Password, lockoutOnFailure: true);
+            if (result.IsLockedOut) return Unauthorized(new { error = "Too many wrong passwords. Try again in 5 minutes." });
             if (!result.Succeeded) return Unauthorized(new { error = "Invalid credentials." });
 
             var token = await _jwtService.GenerateTokenAsync(user);

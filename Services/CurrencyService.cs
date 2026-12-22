@@ -58,7 +58,7 @@ namespace KerzelPay.Services
             {
                 OriginalAmount = amount,
                 ConvertedAmount = Math.Round(converted, 2),
-                ExchangeRate = Math.Round(effectiveRate, 6),
+                ExchangeRate = Math.Round(effectiveRate, 12),
                 FromCurrency = from.Code,
                 ToCurrency = to.Code
             };

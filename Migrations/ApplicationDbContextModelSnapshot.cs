@@ -390,11 +390,18 @@ namespace KerzelPay.Migrations
                         .HasColumnType("nvarchar(3)");
 
                     b.Property<decimal>("ExchangeRate")
-                        .HasColumnType("decimal(18,6)");
+                        .HasColumnType("decimal(24,12)");
+
+                    b.Property<Guid?>("FormId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Note")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("RecipientIdProof")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("RecipientMobile")
                         .HasMaxLength(20)
@@ -415,6 +422,10 @@ namespace KerzelPay.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<string>("StripeSessionId")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
                     b.Property<string>("TrackingNumber")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -429,7 +440,15 @@ namespace KerzelPay.Migrations
 
                     b.HasIndex("DestinationAccountId");
 
+                    b.HasIndex("FormId")
+                        .IsUnique()
+                        .HasFilter("[FormId] IS NOT NULL");
+
                     b.HasIndex("SourceAccountId");
+
+                    b.HasIndex("StripeSessionId")
+                        .IsUnique()
+                        .HasFilter("[StripeSessionId] IS NOT NULL");
 
                     b.HasIndex("TrackingNumber")
                         .IsUnique();

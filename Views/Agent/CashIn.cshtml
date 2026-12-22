@@ -16,6 +16,7 @@
                     </p>
 
                     <form asp-action="CashIn" method="post">
+                        <input type="hidden" asp-for="FormId" />
                         <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"
                              style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
 

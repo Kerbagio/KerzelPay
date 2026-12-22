@@ -37,6 +37,14 @@ namespace KerzelPay.Data
                 .HasIndex(t => t.TrackingNumber)
                 .IsUnique();
 
+            // Transfer: one record per card payment and per submitted form
+            builder.Entity<Transfer>()
+                .HasIndex(t => t.StripeSessionId)
+                .IsUnique();
+            builder.Entity<Transfer>()
+                .HasIndex(t => t.FormId)
+                .IsUnique();
+
             // Transfer relationships — prevent multiple cascade paths
             builder.Entity<Transfer>()
                 .HasOne(t => t.SourceAccount)

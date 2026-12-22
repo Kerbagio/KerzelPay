@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using KerzelPay.Helpers;
 
 namespace KerzelPay.ViewModels
 {
@@ -24,14 +25,12 @@ namespace KerzelPay.ViewModels
 
         // -- Mode 2: direct account number --
         [Display(Name = "Destination account number")]
-        [RegularExpression(@"^KP-\d{4}-[A-Z0-9]{6}$",
-            ErrorMessage = "Account number must look like KP-2026-XXXXXX.")]
+        [RegularExpression(InputRules.AccountNumber, ErrorMessage = InputRules.AccountNumberError)]
         public string? DestinationSerial { get; set; }
 
         // -- Mode 3: direct mobile --
         [Display(Name = "Recipient mobile")]
-        [RegularExpression(@"^\+?[0-9\s\-]{6,20}$",
-            ErrorMessage = "Please enter a valid mobile number.")]
+        [RegularExpression(InputRules.Mobile, ErrorMessage = InputRules.MobileError)]
         public string? RecipientMobile { get; set; }
 
         [Display(Name = "Recipient name")]
@@ -40,12 +39,15 @@ namespace KerzelPay.ViewModels
 
         // -- Common --
         [Required(ErrorMessage = "Please enter an amount.")]
-        [Range(0.01, 1000000, ErrorMessage = "Amount must be greater than 0.")]
+        [Money]
         [DataType(DataType.Currency)]
         public decimal Amount { get; set; }
 
         [StringLength(250)]
         public string? Note { get; set; }
+
+        /// <summary>Made when the form is shown, so pressing the button twice is recognised as one request.</summary>
+        public Guid FormId { get; set; } = Guid.NewGuid();
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {

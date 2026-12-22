@@ -1,6 +1,5 @@
 ﻿using KerzelPay.Constants;
 using KerzelPay.Data;
-using KerzelPay.Helpers;
 using KerzelPay.Models;
 using KerzelPay.Services;
 using KerzelPay.ViewModels;
@@ -17,20 +16,20 @@ namespace KerzelPay.Controllers
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly StripeService _stripeService;
-        private readonly IEmailService _emailService;
+        private readonly TopUpService _topUpService;
         private readonly ILogger<TopUpController> _logger;
 
         public TopUpController(
         ApplicationDbContext db,
         UserManager<ApplicationUser> userManager,
         StripeService stripeService,
-        IEmailService emailService,
+        TopUpService topUpService,
         ILogger<TopUpController> logger)
         {
             _db = db;
             _userManager = userManager;
             _stripeService = stripeService;
-            _emailService = emailService;
+            _topUpService = topUpService;
             _logger = logger;
         }
 
@@ -117,72 +116,28 @@ namespace KerzelPay.Controllers
                 return RedirectToAction("Index", "Account");
             }
 
-            var session = await _stripeService.GetSessionAsync(session_id);
+            Transfer? topUp;
+            try
+            {
+                topUp = await _topUpService.CompleteAsync(session_id);
+            }
+            catch (Stripe.StripeException ex)
+            {
+                _logger.LogWarning(ex, "Stripe did not return the payment {SessionId}", session_id);
+                TempData["Error"] = "We couldn't find this payment. If your card was charged, open this page again in a few minutes.";
+                return RedirectToAction("Index", "Account");
+            }
 
-            // Verify the payment actually succeeded
-            if (session.PaymentStatus != "paid")
+            if (topUp == null)
             {
                 TempData["Error"] = "Payment was not completed.";
                 return RedirectToAction("Index", "Account");
             }
 
-            // Idempotency check: if we already processed this session, don't double-credit
-            var alreadyProcessed = await _db.Transfers
-                .AnyAsync(t => t.Note != null && t.Note.Contains(session_id));
+            // Only the customer who paid can see it
+            if (topUp.DestinationAccount?.UserId != _userManager.GetUserId(User)) return NotFound();
 
-            if (alreadyProcessed)
-            {
-                TempData["Success"] = "This top-up has already been processed.";
-                return RedirectToAction("Index", "Account");
-            }
-
-            // Read metadata
-            var accountId = int.Parse(session.Metadata["account_id"]);
-            var originalAmount = decimal.Parse(session.Metadata["original_amount"]);
-            var currencyCode = session.Metadata["currency_code"];
-
-            var userId = _userManager.GetUserId(User);
-
-            var account = await _db.Accounts
-                .FirstOrDefaultAsync(a => a.Id == accountId && a.UserId == userId);
-
-            if (account == null) return NotFound();
-
-            // Credit the account
-            account.Balance += originalAmount;
-
-            // Record as a Transfer (Type = TopUp) for history
-            var topUp = new Transfer
-            {
-                TrackingNumber = SerialNumberGenerator.GenerateTransferTrackingNumber(),
-                Type = TransferType.TopUp,
-                Status = TransferStatus.Completed,
-                DestinationAccountId = account.Id,
-                Amount = originalAmount,
-                ConvertedAmount = originalAmount,
-                ExchangeRate = 1m,
-                Commission = 0m,
-                SourceCurrencyCode = currencyCode,
-                DestinationCurrencyCode = currencyCode,
-                Note = $"Stripe top-up | session: {session_id}",
-                CreatedAt = DateTime.UtcNow,
-                CompletedAt = DateTime.UtcNow
-            };
-
-            _db.Transfers.Add(topUp);
-            await _db.SaveChangesAsync();
-
-            // Send confirmation email
-            var user = await _userManager.GetUserAsync(User);
-            if (user?.Email != null)
-            {
-                await _emailService.SendAsync(
-                    user.Email,
-                    $"Top-up complete: {topUp.TrackingNumber}",
-                    EmailTemplates.TopUpSuccess(topUp));
-            }
-
-            TempData["Success"] = $"{currencyCode} {originalAmount:N2} added to your account.";
+            TempData["Success"] = $"{topUp.DestinationCurrencyCode} {topUp.Amount:N2} added to your account.";
             return View(topUp);
         }
 

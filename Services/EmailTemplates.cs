@@ -1,8 +1,12 @@
-﻿using KerzelPay.Helpers;
+﻿using System.Net;
+using KerzelPay.Helpers;
 using KerzelPay.Models;
 
 namespace KerzelPay.Services
 {
+    /// <summary>
+    /// Names are typed by people, so encode them. Otherwise a name typed as HTML becomes a working link in our email.
+    /// </summary>
     public static class EmailTemplates
     {
         private const string BrandColor = "#0066FF";
@@ -39,13 +43,13 @@ namespace KerzelPay.Services
                     <tr><td style='padding:8px 0; color:#6c757d;'>Amount</td>
                         <td style='padding:8px 0; text-align:right;'><strong>{transfer.SourceCurrencyCode} {transfer.Amount:N2}</strong></td></tr>
                     <tr><td style='padding:8px 0; color:#6c757d;'>To</td>
-                        <td style='padding:8px 0; text-align:right;'>{recipientLabel}</td></tr>
+                        <td style='padding:8px 0; text-align:right;'>{WebUtility.HtmlEncode(recipientLabel)}</td></tr>
                     <tr><td style='padding:8px 0; color:#6c757d;'>Commission</td>
                         <td style='padding:8px 0; text-align:right;'>{transfer.SourceCurrencyCode} {transfer.Commission:N2}</td></tr>
                     <tr><td style='padding:8px 0; color:#6c757d;'>Tracking number</td>
                         <td style='padding:8px 0; text-align:right;'><code>{transfer.TrackingNumber}</code></td></tr>
                     <tr><td style='padding:8px 0; color:#6c757d;'>Date</td>
-                        <td style='padding:8px 0; text-align:right;'>{transfer.CompletedAt?.ToBeirut():dd MMM yyyy HH:mm}</td></tr>
+                        <td style='padding:8px 0; text-align:right;'>{transfer.CreatedAt.ToBeirut():dd MMM yyyy HH:mm}</td></tr>
                 </table>
 
                 <p style='color:#6c757d; font-size:14px;'>You can track this transfer anytime using the tracking number above.</p>";
@@ -66,7 +70,7 @@ namespace KerzelPay.Services
 
                 <table style='width:100%; border-collapse:collapse; margin:20px 0;'>
                     <tr><td style='padding:8px 0; color:#6c757d;'>From</td>
-                        <td style='padding:8px 0; text-align:right;'>{senderLabel}</td></tr>
+                        <td style='padding:8px 0; text-align:right;'>{WebUtility.HtmlEncode(senderLabel)}</td></tr>
                     <tr><td style='padding:8px 0; color:#6c757d;'>Tracking number</td>
                         <td style='padding:8px 0; text-align:right;'><code>{transfer.TrackingNumber}</code></td></tr>
                     <tr><td style='padding:8px 0; color:#6c757d;'>Date</td>
@@ -96,7 +100,7 @@ namespace KerzelPay.Services
         public static string Welcome(string firstName)
         {
             var body = $@"
-                <h2 style='color:{BrandColor}; margin-top:0;'>Welcome to Kerzel Pay, {firstName}</h2>
+                <h2 style='color:{BrandColor}; margin-top:0;'>Welcome to Kerzel Pay, {WebUtility.HtmlEncode(firstName)}</h2>
                 <p>Your account is ready. You can now:</p>
                 <ul style='line-height:1.8;'>
                     <li>Open accounts in different currencies</li>

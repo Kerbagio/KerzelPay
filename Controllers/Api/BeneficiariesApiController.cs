@@ -3,6 +3,7 @@ using KerzelPay.Data;
 using KerzelPay.Dtos;
 using KerzelPay.Models;
 using KerzelPay.Repositories;
+using KerzelPay.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -20,15 +21,18 @@ namespace KerzelPay.Controllers.Api
         private readonly ApplicationDbContext _db;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IRepository<Beneficiary> _beneficiaryRepo;
+        private readonly BeneficiaryService _beneficiaryService;
 
         public BeneficiariesApiController(
             ApplicationDbContext db,
             UserManager<ApplicationUser> userManager,
-            IRepository<Beneficiary> beneficiaryRepo)
+            IRepository<Beneficiary> beneficiaryRepo,
+            BeneficiaryService beneficiaryService)
         {
             _db = db;
             _userManager = userManager;
             _beneficiaryRepo = beneficiaryRepo;
+            _beneficiaryService = beneficiaryService;
         }
 
         [HttpGet]
@@ -75,6 +79,10 @@ namespace KerzelPay.Controllers.Api
                 UserId = userId,
                 CreatedAt = DateTime.UtcNow
             };
+
+            var problem = await _beneficiaryService.FindProblemAsync(
+                userId, beneficiary.AccountSerialNumber, beneficiary.MobileNumber);
+            if (problem != null) return BadRequest(new { error = problem });
 
             await _beneficiaryRepo.AddAsync(beneficiary);
 
