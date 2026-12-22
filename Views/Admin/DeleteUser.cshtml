@@ -6,7 +6,8 @@
     var roles = ViewBag.Roles as IList<string>;
     var hasPositive = (bool)(ViewBag.HasPositiveBalance ?? false);
     var hasPending = (bool)(ViewBag.HasPendingTransfers ?? false);
-    var canDelete = !hasPositive && !hasPending;
+    var handledCount = (int)(ViewBag.HandledCount ?? 0);
+    var canDelete = !hasPositive && !hasPending && handledCount == 0;
 }
 
 <div class="container mt-4">
@@ -61,7 +62,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
-                                    <th colspan="2" class="text-end">Total balance:</th>
+                                    <th colspan="2" class="text-end">Total in US dollars</th>
                                     <th class="@(totalBalance > 0 ? "text-danger" : "")">$@totalBalance.ToString("N2")</th>
                                 </tr>
                             </tfoot>
@@ -85,8 +86,16 @@
                     @if (hasPending)
                     {
                         <div class="alert alert-danger">
-                            <strong>Cannot delete:</strong> this user has <strong>@ViewBag.PendingOmtCount pending OMT transfer(s)</strong>
-                            awaiting pickup. The recipients must collect the money first.
+                            <strong>Cannot delete:</strong> this user has <strong>@ViewBag.PendingOmtCount uncollected transfer@(ViewBag.PendingOmtCount == 1 ? "" : "s")</strong>
+                            to a phone number. The recipients must collect the cash first.
+                        </div>
+                    }
+
+                    @if (handledCount > 0)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>Cannot delete:</strong> this agent has handled @handledCount transfer@(handledCount == 1 ? "" : "s"),
+                            and the record of who paid them out has to stay. Suspend the store instead.
                         </div>
                     }
 
