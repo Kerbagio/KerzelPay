@@ -108,7 +108,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 // ---- JWT Authentication (for the REST API) ----
 // Note: Identity already added cookie auth. We add JWT as an ADDITIONAL scheme.
-builder.Services.AddAuthentication()
+var authentication = builder.Services.AddAuthentication()
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -122,13 +122,21 @@ builder.Services.AddAuthentication()
             IssuerSigningKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
         };
-    })
-    .AddGoogle(options =>
+    });
+
+// Google sign-in is optional. Adding it without keys makes every page fail, so leave its button out instead.
+var googleId = builder.Configuration["Authentication:Google:ClientId"];
+var googleSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrEmpty(googleId) && !string.IsNullOrEmpty(googleSecret))
+{
+    authentication.AddGoogle(options =>
     {
-        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
+        options.ClientId = googleId;
+        options.ClientSecret = googleSecret;
         options.SaveTokens = true;
     });
+}
+
 // Stripe configuration � keys come from User Secrets (safe, never in Git)
 StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 var app = builder.Build();
