@@ -357,15 +357,19 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .lead {
     border-radius: var(--kp-radius);
     padding: 0.7rem 0.95rem;
     font-size: 0.95rem;
-    background: var(--kp-surface);
+    background-color: var(--kp-surface); /* not "background": that would remove the dropdown arrow */
     color: var(--kp-text);
     transition: var(--kp-transition);
+}
+
+.form-select {
+    padding-right: 2.5rem;
 }
 
     .form-control:focus, .form-select:focus {
         border-color: var(--kp-primary);
         box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.12);
-        background: var(--kp-surface);
+        background-color: var(--kp-surface);
         color: var(--kp-text);
     }
 
@@ -373,6 +377,10 @@ h1, h2, h3, h4, h5, h6, .display-1, .display-2, .display-3, .display-4, .lead {
     padding: 0.95rem 1.15rem;
     font-size: 1.05rem;
     border-radius: var(--kp-radius-md);
+}
+
+.form-select-lg {
+    padding-right: 2.75rem;
 }
 
 .form-label {
