@@ -27,6 +27,13 @@ namespace KerzelPay.Controllers
             return View();
         }
 
+        // Program.cs sends people here when a page fails (no code) or doesn't exist (404)
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult Error(int? code)
+        {
+            return View(code);
+        }
+
         public IActionResult Privacy()
         {
             return View();

@@ -33,17 +33,23 @@ namespace KerzelPay.Controllers.Api
         /// <summary>Public — track a transfer by its tracking number.</summary>
         [HttpGet("track/{trackingNumber}")]
         [AllowAnonymous]
-        [ProducesResponseType(typeof(TransferDto), 200)]
+        [ProducesResponseType(typeof(TrackingDto), 200)]
         [ProducesResponseType(404)]
         public async Task<IActionResult> Track(string trackingNumber)
         {
-            var t = await _db.Transfers
-                .Include(t => t.SourceAccount)
-                .Include(t => t.DestinationAccount)
-                .FirstOrDefaultAsync(t => t.TrackingNumber == trackingNumber);
+            var t = await _db.Transfers.FirstOrDefaultAsync(t => t.TrackingNumber == trackingNumber);
 
             if (t == null) return NotFound();
-            return Ok(MapToDto(t));
+            return Ok(new TrackingDto
+            {
+                TrackingNumber = t.TrackingNumber,
+                Type = t.Type.ToString(),
+                Status = t.Status.ToString(),
+                Amount = t.Amount,
+                SourceCurrencyCode = t.SourceCurrencyCode,
+                CreatedAt = t.CreatedAt,
+                CompletedAt = t.CompletedAt
+            });
         }
 
         /// <summary>List my transfers (sent or received).</summary>

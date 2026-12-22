@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using KerzelPay.Helpers;
 
 namespace KerzelPay.Dtos
 {
@@ -16,7 +17,10 @@ namespace KerzelPay.Dtos
         [Required, MaxLength(100)]
         public string FullName { get; set; } = string.Empty;
 
+        [RegularExpression(InputRules.AccountNumber, ErrorMessage = InputRules.AccountNumberError)]
         public string? AccountSerialNumber { get; set; }
+
+        [RegularExpression(InputRules.Mobile, ErrorMessage = InputRules.MobileError)]
         public string? MobileNumber { get; set; }
     }
 }

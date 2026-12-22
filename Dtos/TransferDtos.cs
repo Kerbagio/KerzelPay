@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using KerzelPay.Helpers;
 
 namespace KerzelPay.Dtos
 {
@@ -23,6 +24,18 @@ namespace KerzelPay.Dtos
         public string? Note { get; set; }
     }
 
+    /// <summary>What anyone with the tracking number can see. The same as on the Track page: no names, numbers or notes.</summary>
+    public class TrackingDto
+    {
+        public string TrackingNumber { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string SourceCurrencyCode { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+    }
+
     public class CreateTransferRequest
     {
         [Required]
@@ -33,14 +46,20 @@ namespace KerzelPay.Dtos
             ErrorMessage = "Mode must be 'Account' or 'Mobile'.")]
         public string Mode { get; set; } = "Account";
 
+        [RegularExpression(InputRules.AccountNumber, ErrorMessage = InputRules.AccountNumberError)]
         public string? DestinationSerial { get; set; }
+
+        [RegularExpression(InputRules.Mobile, ErrorMessage = InputRules.MobileError)]
         public string? RecipientMobile { get; set; }
+
+        [StringLength(100)]
         public string? RecipientName { get; set; }
 
         [Required]
-        [Range(0.01, 1000000)]
+        [Money]
         public decimal Amount { get; set; }
 
+        [StringLength(250)]
         public string? Note { get; set; }
     }
 }

@@ -1,6 +1,12 @@
 ﻿@model KerzelPay.Models.Transfer
 @{
     ViewData["Title"] = "Receipt";
+    var isDeposit = Model.Type == TransferType.TopUp; // by card, or with cash at an agent
+
+    // 1 Lebanese pound is a tiny part of a dollar, so show a rate like that the other way around
+    var rate = Model.ExchangeRate >= 0.01m
+        ? $"1 {Model.SourceCurrencyCode} = {Model.ExchangeRate:#,0.00####} {Model.DestinationCurrencyCode}"
+        : $"1 {Model.DestinationCurrencyCode} = {1 / Math.Max(Model.ExchangeRate, 0.000000000001m):N2} {Model.SourceCurrencyCode}";
 }
 
 <div class="container py-4">
@@ -13,7 +19,7 @@
                 </div>
 
                 <div class="kp-receipt-amount">
-                    <div class="kp-receipt-label">Amount sent</div>
+                    <div class="kp-receipt-label">@(isDeposit ? "Amount added" : "Amount sent")</div>
                     <div class="kp-receipt-big">@Model.SourceCurrencyCode @Model.Amount.ToString("N2")</div>
                     @if (Model.SourceCurrencyCode != Model.DestinationCurrencyCode)
                     {
@@ -58,17 +64,27 @@
                         <strong>@Model.RecipientName <small class="text-muted">(@Model.RecipientMobile)</small></strong>
                     </div>
                 }
+                @if (Model.Agent != null)
+                {
+                    <div class="kp-receipt-row">
+                        <span>@(isDeposit ? "Deposited at" : "Collected at")</span>
+                        <strong>@Model.Agent.StoreName</strong>
+                    </div>
+                }
                 @if (Model.ExchangeRate != 1m)
                 {
                     <div class="kp-receipt-row">
                         <span>Exchange rate</span>
-                        <strong>1 @Model.SourceCurrencyCode = @Model.ExchangeRate.ToString("N6") @Model.DestinationCurrencyCode</strong>
+                        <strong>@rate</strong>
                     </div>
                 }
-                <div class="kp-receipt-row">
-                    <span>Commission</span>
-                    <strong>@Model.SourceCurrencyCode @Model.Commission.ToString("N2")</strong>
-                </div>
+                @if (!isDeposit)
+                {
+                    <div class="kp-receipt-row">
+                        <span>Commission</span>
+                        <strong>@Model.SourceCurrencyCode @Model.Commission.ToString("N2")</strong>
+                    </div>
+                }
                 @if (!string.IsNullOrWhiteSpace(Model.Note))
                 {
                     <div class="kp-receipt-row">

@@ -138,6 +138,13 @@ namespace KerzelPay.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
+            // Its transfers, and the other people's receipts, still point to it
+            if (await _db.Transfers.AnyAsync(t => t.SourceAccountId == id || t.DestinationAccountId == id))
+            {
+                TempData["Error"] = "This account has transfers in its history, so it can't be deleted.";
+                return RedirectToAction(nameof(Index));
+            }
+
             await _accountRepo.DeleteAsync(id);
 
             TempData["Success"] = "Account deleted.";

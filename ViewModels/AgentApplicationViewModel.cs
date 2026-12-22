@@ -69,6 +69,7 @@ namespace KerzelPay.ViewModels
             // Format: "Mon-Sat 9:00-18:00"
             var parts = hours.Trim().Split(' ', 2);
             var days = parts.Length > 0 ? parts[0] : "Mon-Fri";
+            if (days == "Daily") days = "Mon-Sun"; // the list calls it Daily and saves it as Mon-Sun
 
             var open = new TimeOnly(9, 0);
             var close = new TimeOnly(18, 0);

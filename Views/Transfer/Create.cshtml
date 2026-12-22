@@ -20,6 +20,7 @@
 
             <form asp-action="Create" method="post" id="transferForm">
                 @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="FormId" />
 
                 <div class="kp-step-card">
                     <div class="kp-step-header">
@@ -153,6 +154,9 @@
             }
             radios.forEach(r => r.addEventListener('change', update));
             update();
+
+            // After the Back button, the browser puts the chosen tab back later than this script runs
+            window.addEventListener('pageshow', update);
         })();
     </script>
 }

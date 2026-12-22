@@ -40,8 +40,10 @@ namespace KerzelPay.Controllers
             var pendingAgents = await _db.Agents.CountAsync(a => a.Status == AgentStatus.Pending);
             var totalTransfers = await _db.Transfers.CountAsync();
 
-            // Fees are charged in the sender's currency, so convert each total to dollars before adding them up
+            // Fees are charged in the sender's currency, so convert each total to dollars before adding them up.
+            // Deposits are left out: their commission is what Kerzel Pay pays the agent.
             var feesByCurrency = await _db.Transfers
+                .Where(t => t.Type != TransferType.TopUp)
                 .GroupBy(t => t.SourceCurrencyCode)
                 .Select(g => new { Currency = g.Key, Total = g.Sum(t => t.Commission) })
                 .ToListAsync();
@@ -248,9 +250,9 @@ namespace KerzelPay.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateCommission(decimal commissionPercent)
+        public async Task<IActionResult> UpdateCommission(decimal? commissionPercent)
         {
-            if (commissionPercent < 0 || commissionPercent > 50)
+            if (commissionPercent is null or < 0 or > 50)
             {
                 TempData["Error"] = "Commission must be between 0% and 50%.";
                 return RedirectToAction(nameof(Settings));
@@ -265,7 +267,7 @@ namespace KerzelPay.Controllers
                 _db.AppSettings.Add(setting);
             }
 
-            setting.Value = commissionPercent.ToString("F2");
+            setting.Value = commissionPercent.Value.ToString("F2");
             setting.UpdatedAt = DateTime.UtcNow;
 
             await _db.SaveChangesAsync();
@@ -274,9 +276,9 @@ namespace KerzelPay.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateAgentCommission(decimal agentCommissionPercent)
+        public async Task<IActionResult> UpdateAgentCommission(decimal? agentCommissionPercent)
         {
-            if (agentCommissionPercent < 0 || agentCommissionPercent > 50)
+            if (agentCommissionPercent is null or < 0 or > 50)
             {
                 TempData["Error"] = "Agent commission must be between 0% and 50%.";
                 return RedirectToAction(nameof(Settings));
@@ -291,7 +293,7 @@ namespace KerzelPay.Controllers
                 _db.AppSettings.Add(setting);
             }
 
-            setting.Value = agentCommissionPercent.ToString("F2");
+            setting.Value = agentCommissionPercent.Value.ToString("F2");
             setting.UpdatedAt = DateTime.UtcNow;
 
             await _db.SaveChangesAsync();
@@ -383,25 +385,32 @@ namespace KerzelPay.Controllers
 
             foreach (var t in transfers)
             {
-                csv.AppendLine(string.Join(",",
+                csv.AppendLine(string.Join(",", new[]
+                {
                     t.TrackingNumber,
-                    t.Type,
-                    t.Status,
+                    t.Type.ToString(),
+                    t.Status.ToString(),
                     t.SourceAccount?.SerialNumber ?? "",
                     t.DestinationAccount?.SerialNumber ?? t.RecipientMobile ?? "",
                     t.Amount.ToString("F2"),
                     t.SourceCurrencyCode,
                     t.ConvertedAmount.ToString("F2"),
                     t.DestinationCurrencyCode,
-                    t.ExchangeRate.ToString("F6"),
+                    t.ExchangeRate.ToString("0.############"),
                     t.Commission.ToString("F2"),
-                    t.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")
-                ));
+                    t.CreatedAt.ToBeirut().ToString("yyyy-MM-dd HH:mm:ss")
+                }.Select(CsvValue)));
             }
 
             var bytes = Encoding.UTF8.GetBytes(csv.ToString());
-            return File(bytes, "text/csv", $"kerzelpay-transfers-{DateTime.UtcNow:yyyyMMdd-HHmm}.csv");
+            return File(bytes, "text/csv", $"kerzelpay-transfers-{BeirutTime.Now:yyyyMMdd-HHmm}.csv");
         }
+
+        // A value with a comma, a quote or a new line needs quotes around it, or it moves the columns after it
+        private static string CsvValue(string value) =>
+            value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) < 0
+                ? value
+                : "\"" + value.Replace("\"", "\"\"") + "\"";
 
         // POST: /Admin/AddRole
         [HttpPost, ValidateAntiForgeryToken]

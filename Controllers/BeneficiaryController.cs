@@ -2,6 +2,7 @@
 using KerzelPay.Data;
 using KerzelPay.Models;
 using KerzelPay.Repositories;
+using KerzelPay.Services;
 using KerzelPay.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -16,15 +17,18 @@ namespace KerzelPay.Controllers
         private readonly IRepository<Beneficiary> _beneficiaryRepo;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ApplicationDbContext _db;
+        private readonly BeneficiaryService _beneficiaryService;
 
         public BeneficiaryController(
             IRepository<Beneficiary> beneficiaryRepo,
             UserManager<ApplicationUser> userManager,
-            ApplicationDbContext db)
+            ApplicationDbContext db,
+            BeneficiaryService beneficiaryService)
         {
             _beneficiaryRepo = beneficiaryRepo;
             _userManager = userManager;
             _db = db;
+            _beneficiaryService = beneficiaryService;
         }
 
         // GET: /Beneficiary?q=anthony
@@ -71,33 +75,6 @@ namespace KerzelPay.Controllers
 
             var userId = _userManager.GetUserId(User)!;
 
-            // Prevent adding yourself as beneficiary (if using account number)
-            if (!string.IsNullOrWhiteSpace(vm.AccountSerialNumber))
-            {
-                var ownAccount = await _db.Accounts
-                    .AnyAsync(a => a.SerialNumber == vm.AccountSerialNumber && a.UserId == userId);
-
-                if (ownAccount)
-                {
-                    ModelState.AddModelError(nameof(vm.AccountSerialNumber),
-                        "You cannot add your own account as a beneficiary.");
-                    return View(vm);
-                }
-            }
-
-            // Prevent duplicates
-            var duplicate = await _db.Beneficiaries.AnyAsync(b =>
-                b.UserId == userId &&
-                ((vm.AccountSerialNumber != null && b.AccountSerialNumber == vm.AccountSerialNumber) ||
-                 (vm.MobileNumber != null && b.MobileNumber == vm.MobileNumber)));
-
-            if (duplicate)
-            {
-                ModelState.AddModelError(string.Empty,
-                    "This beneficiary already exists in your list.");
-                return View(vm);
-            }
-
             var beneficiary = new Beneficiary
             {
                 FullName = vm.FullName.Trim(),
@@ -110,6 +87,14 @@ namespace KerzelPay.Controllers
                 UserId = userId,
                 CreatedAt = DateTime.UtcNow
             };
+
+            var problem = await _beneficiaryService.FindProblemAsync(
+                userId, beneficiary.AccountSerialNumber, beneficiary.MobileNumber);
+            if (problem != null)
+            {
+                ModelState.AddModelError(string.Empty, problem);
+                return View(vm);
+            }
 
             await _beneficiaryRepo.AddAsync(beneficiary);
 
@@ -147,7 +132,7 @@ namespace KerzelPay.Controllers
 
             if (!ModelState.IsValid) return View(vm);
 
-            var userId = _userManager.GetUserId(User);
+            var userId = _userManager.GetUserId(User)!;
 
             var beneficiary = await _db.Beneficiaries
                 .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
@@ -161,6 +146,14 @@ namespace KerzelPay.Controllers
             beneficiary.MobileNumber = string.IsNullOrWhiteSpace(vm.MobileNumber)
                 ? null
                 : vm.MobileNumber.Trim();
+
+            var problem = await _beneficiaryService.FindProblemAsync(
+                userId, beneficiary.AccountSerialNumber, beneficiary.MobileNumber, beneficiary.Id);
+            if (problem != null)
+            {
+                ModelState.AddModelError(string.Empty, problem);
+                return View(vm);
+            }
 
             await _beneficiaryRepo.UpdateAsync(beneficiary);
 

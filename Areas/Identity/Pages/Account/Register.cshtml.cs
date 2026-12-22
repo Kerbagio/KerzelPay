@@ -128,7 +128,7 @@ namespace KerzelPay.Areas.Identity.Pages.Account
                 // ===== GUARD 1: Strict format =====
                 if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(Input.Email))
                 {
-                    ModelState.AddModelError(nameof(Input.Email), "Please enter a valid email address.");
+                    ModelState.AddModelError("Input.Email", "Please enter a valid email address.");
                     return Page();
                 }
 
@@ -142,7 +142,7 @@ namespace KerzelPay.Areas.Identity.Pages.Account
                 var emailDomain = Input.Email.Split('@').Last().ToLower();
                 if (disposableDomains.Contains(emailDomain))
                 {
-                    ModelState.AddModelError(nameof(Input.Email),
+                    ModelState.AddModelError("Input.Email",
                         "Disposable email addresses are not allowed. Please use a permanent email.");
                     return Page();
                 }
@@ -151,7 +151,7 @@ namespace KerzelPay.Areas.Identity.Pages.Account
                 var existing = await _userManager.FindByEmailAsync(Input.Email);
                 if (existing != null)
                 {
-                    ModelState.AddModelError(nameof(Input.Email),
+                    ModelState.AddModelError("Input.Email",
                         "An account with this email already exists. Try logging in instead.");
                     return Page();
                 }

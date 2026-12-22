@@ -7,10 +7,16 @@ namespace KerzelPay.Services
 {
     public class AgentCashService
     {
+        /// <summary>The most an agent can deposit at once, in dollars.</summary>
+        private const decimal MaxCashInUsd = 100_000m;
+
         private readonly ApplicationDbContext _db;
-        public AgentCashService(ApplicationDbContext db)
+        private readonly ILogger<AgentCashService> _logger;
+
+        public AgentCashService(ApplicationDbContext db, ILogger<AgentCashService> logger)
         {
             _db = db;
+            _logger = logger;
         }
 
         /// <summary>
@@ -20,8 +26,12 @@ namespace KerzelPay.Services
             int agentId,
             string customerAccountSerial,
             decimal amount,
-            string? note)
+            string? note,
+            Guid? formId = null)
         {
+            var alreadyDone = await FindDoneAsync(formId, agentId);
+            if (alreadyDone != null) return alreadyDone;
+
             using var tx = await _db.Database.BeginTransactionAsync();
 
             try
@@ -44,14 +54,12 @@ namespace KerzelPay.Services
                 if (amount <= 0)
                     return AgentCashResult.Fail("Amount must be positive.");
 
+                var limit = MaxCashInUsd * account.Currency.ExchangeRateToUsd;
+                if (amount > limit)
+                    return AgentCashResult.Fail($"You can deposit up to {account.Currency.Symbol}{limit:N2} at a time.");
+
                 var commissionRate = await GetAgentCommissionRateAsync();
                 var commission = Math.Round(amount * commissionRate, 2);
-
-                // Credit the customer's account
-                account.Balance += amount;
-
-                // Add to agent's commission earnings
-                agent.TotalCommission += await ToUsdAsync(commission, account.Currency.Code);
 
                 // Record the transaction
                 var transfer = new Transfer
@@ -67,7 +75,8 @@ namespace KerzelPay.Services
                     SourceCurrencyCode = account.Currency.Code,
                     DestinationCurrencyCode = account.Currency.Code,
                     AgentId = agent.Id,
-                    Note = $"Cash-in via agent {agent.StoreName}" + (note != null ? $": {note}" : ""),
+                    Note = note,
+                    FormId = formId,
                     CreatedAt = DateTime.UtcNow,
                     CompletedAt = DateTime.UtcNow
                 };
@@ -83,7 +92,10 @@ namespace KerzelPay.Services
                               $"{agent.StoreName}. Tracking: {transfer.TrackingNumber}"
                 });
 
+                // Save the record first: a second press of the button stops here, because FormId is unique
                 await _db.SaveChangesAsync();
+                await _db.AddMoneyAsync(account.Id, amount);
+                await AddCommissionAsync(agent.Id, commission, account.Currency.Code);
                 await tx.CommitAsync();
 
                 return AgentCashResult.Ok(transfer, commission);
@@ -91,7 +103,12 @@ namespace KerzelPay.Services
             catch (Exception ex)
             {
                 await tx.RollbackAsync();
-                return AgentCashResult.Fail($"Cash-in failed: {ex.Message}");
+                _db.ChangeTracker.Clear();
+                alreadyDone = await FindDoneAsync(formId, agentId);
+                if (alreadyDone != null) return alreadyDone;
+
+                _logger.LogError(ex, "Cash-in failed");
+                return AgentCashResult.Fail("Something went wrong and nothing was deposited. Please try again.");
             }
         }
 
@@ -128,15 +145,20 @@ namespace KerzelPay.Services
                 var commissionRate = await GetAgentCommissionRateAsync();
                 var commission = Math.Round(transfer.Amount * commissionRate, 2);
 
-                // Mark the transfer complete
-                transfer.Status = TransferStatus.Completed;
-                transfer.CompletedAt = DateTime.UtcNow;
-                transfer.AgentId = agent.Id;
-                transfer.Note = (transfer.Note ?? "") +
-                                $" | Cashed out at {agent.StoreName}, ID verified: {recipientIdProof}";
+                // Mark the transfer complete, but only if it's still pending.
+                // When two agents confirm at the same moment, the second one stops here.
+                var completed = await _db.Transfers
+                    .Where(t => t.Id == transfer.Id && t.Status == TransferStatus.Pending)
+                    .ExecuteUpdateAsync(s => s
+                        .SetProperty(t => t.Status, TransferStatus.Completed)
+                        .SetProperty(t => t.CompletedAt, DateTime.UtcNow)
+                        .SetProperty(t => t.AgentId, agent.Id)
+                        .SetProperty(t => t.RecipientIdProof, recipientIdProof));
+                if (completed == 0)
+                    return AgentCashResult.Fail("This transfer was just collected. Do not hand over cash.");
 
                 // Credit the agent's commission
-                agent.TotalCommission += await ToUsdAsync(commission, transfer.SourceCurrencyCode);
+                await AddCommissionAsync(agent.Id, commission, transfer.SourceCurrencyCode);
 
                 // Notify the sender (the cash-out happened)
                 if (transfer.SourceAccount != null)
@@ -159,8 +181,30 @@ namespace KerzelPay.Services
             catch (Exception ex)
             {
                 await tx.RollbackAsync();
-                return AgentCashResult.Fail($"Cash-out failed: {ex.Message}");
+                _logger.LogError(ex, "Cash-out failed");
+                return AgentCashResult.Fail("Something went wrong and the pickup isn't confirmed. Do not hand over cash. Please try again.");
             }
+        }
+
+        /// <summary>
+        /// The deposit that was already made with this form, if the agent pressed the button more than once.
+        /// </summary>
+        private async Task<AgentCashResult?> FindDoneAsync(Guid? formId, int agentId)
+        {
+            if (formId == null) return null;
+
+            var done = await _db.Transfers.FirstOrDefaultAsync(t => t.FormId == formId && t.AgentId == agentId);
+            return done == null
+                ? null
+                : new AgentCashResult { Success = true, Transfer = done, Commission = done.Commission, AlreadyDone = true };
+        }
+
+        private async Task AddCommissionAsync(int agentId, decimal commission, string currencyCode)
+        {
+            var earned = await ToUsdAsync(commission, currencyCode);
+            await _db.Agents
+                .Where(a => a.Id == agentId)
+                .ExecuteUpdateAsync(s => s.SetProperty(a => a.TotalCommission, a => a.TotalCommission + earned));
         }
 
         // Agents' earnings are kept in dollars, whatever currency the customer used
@@ -192,6 +236,9 @@ namespace KerzelPay.Services
         public string? ErrorMessage { get; set; }
         public Transfer? Transfer { get; set; }
         public decimal Commission { get; set; }
+
+        /// <summary>The same form was sent before, so this is the deposit it made then.</summary>
+        public bool AlreadyDone { get; set; }
 
         public static AgentCashResult Ok(Transfer t, decimal commission) =>
             new() { Success = true, Transfer = t, Commission = commission };

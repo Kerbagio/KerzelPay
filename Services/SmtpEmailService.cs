@@ -29,8 +29,7 @@ namespace KerzelPay.Services
                 {
                     Credentials = new NetworkCredential(username, password),
                     EnableSsl = true,
-                    DeliveryMethod = SmtpDeliveryMethod.Network,
-                    Timeout = 15000
+                    DeliveryMethod = SmtpDeliveryMethod.Network
                 };
 
                 using var message = new MailMessage
@@ -42,7 +41,9 @@ namespace KerzelPay.Services
                 };
                 message.To.Add(toEmail);
 
-                await smtp.SendMailAsync(message);
+                // SmtpClient.Timeout does nothing here: it only works with Send, not with SendMailAsync
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                await smtp.SendMailAsync(message, timeout.Token);
 
                 _logger.LogInformation("Email sent to {Email} — subject: {Subject}", toEmail, subject);
             }

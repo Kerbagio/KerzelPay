@@ -182,7 +182,8 @@ namespace KerzelPay.Controllers
                 agent.Id,
                 vm.CustomerAccountSerial.Trim().ToUpper(),
                 vm.Amount,
-                vm.Note);
+                vm.Note,
+                vm.FormId);
 
             if (!result.Success)
             {
@@ -190,7 +191,10 @@ namespace KerzelPay.Controllers
                 return View(vm);
             }
 
-            TempData["Success"] = $"Cash-in done. Tracking number: {result.Transfer!.TrackingNumber}. " +
+            TempData["Success"] = (result.AlreadyDone
+                                      ? "This form was already sent, so nothing was deposited again. "
+                                      : "Cash-in done. ") +
+                                  $"Tracking number: {result.Transfer!.TrackingNumber}. " +
                                   $"Your commission: {result.Transfer.SourceCurrencyCode} {result.Commission:N2}";
             return RedirectToAction(nameof(Dashboard));
         }
@@ -208,6 +212,8 @@ namespace KerzelPay.Controllers
         [Authorize(Roles = Roles.Agent)]
         public async Task<IActionResult> CashOutLookup(string tracking)
         {
+            if (!await IsApprovedAsync()) return RedirectToAction(nameof(Status));
+
             if (string.IsNullOrWhiteSpace(tracking))
             {
                 TempData["Error"] = "Please enter a tracking number.";
@@ -278,10 +284,18 @@ namespace KerzelPay.Controllers
             return RedirectToAction(nameof(Dashboard));
         }
 
+        private Task<bool> IsApprovedAsync()
+        {
+            var userId = _userManager.GetUserId(User);
+            return _db.Agents.AnyAsync(a => a.UserId == userId && a.Status == AgentStatus.Approved);
+        }
+
         // GET: /Agent/PendingPickups — list all OMT transfers awaiting cash-out
         [Authorize(Roles = Roles.Agent)]
         public async Task<IActionResult> PendingPickups()
         {
+            if (!await IsApprovedAsync()) return RedirectToAction(nameof(Status));
+
             var pending = await _db.Transfers
                 .Include(t => t.SourceAccount)
                 .Where(t => t.Type == TransferType.MobileOmt && t.Status == TransferStatus.Pending)
